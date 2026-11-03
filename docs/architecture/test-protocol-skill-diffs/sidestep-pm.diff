@@ -1,0 +1,14 @@
+--- a/skills/sidestep-pm/SKILL.md
++++ b/skills/sidestep-pm/SKILL.md
+@@ -99,7 +99,10 @@
+    Claude cost, anything deferred.
+ 3. Block for JCC as for Gate 1.
+ 4. Approved: create `[NNNN] Land on main + push` → ss-dev (ff-only merge,
+-   verify, push), then `[NNNN] Post-merge check` → ss-sdet (parent: the land card).
++   `test:status`, verify/`e2e:full` only where it has no green, push), then
++   `[NNNN] Post-merge check` → ss-sdet (parent: the land card; fold or retire
++   the accept spec, no suite rerun). Test rules live in the role skills: link
++   them, don't restate them in card bodies.
+    If JCC wants to double-check later, add a card assigned to ss-pm that starts
+    `blocked`, holding his checklist.
+    If JCC declares the feature done, it's done. Record the verdict in the gate
