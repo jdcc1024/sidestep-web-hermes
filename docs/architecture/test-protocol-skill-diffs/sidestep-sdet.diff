@@ -9,7 +9,7 @@
  | `.ts` | `convex/*.test.ts`, `lib/*.test.ts` | `npm test` | logic, auth/ownership, data invariants: happy path, unauthorised, one key unhappy path |
  | `.tsx` render | anywhere `*.test.tsx` | `npm run test:frozen` | **Frozen.** Excluded from `npm test`. Don't write, update or fix them; rot is accepted |
  
-@@ -72,17 +72,35 @@
+@@ -72,17 +72,40 @@
     They should fail for the right reason (feature missing). Name the accessible
     names (button/link/radio labels) the build must use in the handoff.
  3. Test behaviour, not implementation.
@@ -36,12 +36,17 @@
 -1. On the build branch, run `npm run verify` and `npm run e2e` yourself. Don't
 -   trust the handoff.
 +1. On the build branch, run `npm run verify` yourself (it's under a minute).
++   `git status --short` must print nothing; if it doesn't, request changes
++   (a green covers untracked files the branch won't carry).
 +   For E2E, run `npm run test:status` (until it exists: `npm run e2e:check`):
-+   - **e2e green for this tree:** the dev's full run was on this exact tree,
-+     including uncommitted and untracked files. Read its log instead of
++   - **e2e green for this tree:** the dev's full run was on this exact tree.
++     Read its log instead of
 +     rerunning. Then run the acceptance spec and every spec the diff touches
 +     yourself, desktop project:
 +     `npx playwright test $(git diff --name-only main...HEAD -- e2e/ | grep spec.ts) --project=desktop`.
++     For each `flake:` in that green, run the test 5 more times:
++     `npx playwright test <file>:<line> --project=<project> --repeat-each=5`.
++     Any failure is a real failure, not a flake.
 +   - **no green** (different tree, or no receipt): run `npm run e2e:full`
 +     yourself. It writes a new receipt for this tree.
 +   - **Red:** `--last-failed` once, never the whole suite. Pass on rerun =
@@ -50,7 +55,7 @@
  2. Check your acceptance tests are unchanged:
     `git diff <your-test-commit>..HEAD -- <test files>` must be empty.
  3. Read the diff against the issue. Anything missing? Anything beyond scope? Any
-@@ -96,9 +114,36 @@
+@@ -96,9 +119,38 @@
     - **Fail:** `kanban_request_changes(reason=…)`. Give numbered, concrete
       items, each one "where / what's wrong / expected".
  
@@ -58,7 +63,9 @@
 +
 +The land card ran or cited a green full run on this tree. Don't rerun it:
 +`npm run test:status` on main must say e2e green (until it exists:
-+`npm run e2e:check` must say match). Then **fold or retire** the ticket's
++`npm run e2e:check` must say match). Check the push landed:
++`git fetch origin && git merge-base --is-ancestor <landed commit> origin/main`
++exits 0. Then **fold or retire** the ticket's
 +`e2e/<ticket>.accept.spec.ts`, one verdict per test. The default is retire:
 +- **fold**: it walks a core workflow further than the workflow spec does. Add
 +  its new assertions to that workflow test (one sentence of reason).

@@ -4,7 +4,7 @@
 
 ## Type: infrastructure
 
-## Size: M (~8 files; Claude ~$4; SDET ~$3)
+## Size: M (~8 files; Claude ~$4.5; SDET ~$3)
 
 ## Description
 
@@ -47,24 +47,39 @@ test:status ◄── reads all three ──  "verify: green …" / "e2e: no gre
 - **`scripts/verify.mjs`:** add `--reporter=default --reporter=json
   --outputFile=<store>/verify/<stamp>-<tree12>.vitest.json` to the test step,
   tee step output to `.log`, and on every exit append history. On pass,
-  record green. The old `.verify-receipt.json` stays as is.
-- **`scripts/e2e.mjs`:** append history (`e2e-full`, plus `e2e-rerun` when
-  there was one). `environmentFailure` writes `result: "env-fail"`. On pass,
-  record green. On failure, copy `test-results/` into
+  record green with the steps that ran (so `build` is visible) and the
+  environment fingerprint (below). The old `.verify-receipt.json` stays as is.
+- **`scripts/e2e.mjs`:** `full` first pushes this tree's Convex functions
+  (the `convex:push` code, same `^dev:` guard); a failed push is `env-fail`
+  with no run. So a green always ran against its own tree's functions, not
+  whatever the shared dev deployment held. Append history (`e2e-full`, plus
+  `e2e-rerun` when there was one). `environmentFailure` writes
+  `result: "env-fail"`. On pass, record green with the fingerprint. On
+  failure, copy `test-results/` into
   `.e2e-logs/<base>-artifacts/` so the traces survive the next run. Also add
   a **Playwright browser preflight** (TA-08 §9 card 3): before spawning, check
   that the chromium headless shell is installed and, if not, print
   `npx playwright install chromium` and exit as `env-fail` without a run.
+- **Environment fingerprint** (trust-last-green check,
+  `docs/architecture/trust-last-green-check.md`): what a green depends on
+  that `treeHash` doesn't cover. `{ nodeModules: sha256 of
+  node_modules/.package-lock.json (first 12 hex; it also pins the Playwright
+  version and so its browser build), envLocal: mtime + size of .env.local
+  (never read) }`.
 - **`scripts/test-status.mjs`** + `"test:status"` in `package.json`.
   Read-only. `npm run test:status [<commit>]` uses the current `treeHash`, or
   `<commit>^{tree}` for a clean commit. It prints one line each for verify,
-  e2e and Convex deployed, then `flaky in last 10 full runs:`. It exits 0 when
-  both verify and e2e are green for the tree, and 1 otherwise. Agents read
-  the lines; the exit code is for scripts.
+  e2e and Convex deployed, then `flaky in last 10 full runs:`. A layer is
+  green only if its record matches the tree **and** today's fingerprint
+  (verify: `nodeModules`; e2e: both), and an e2e green is at most 7 days
+  old. Otherwise it prints `no green` with the reason (e.g. `node_modules
+  changed since the 12-01 run`). The verify line names its steps. It exits 0
+  when both verify and e2e are green for the tree, and 1 otherwise. Agents
+  read the lines; the exit code is for scripts.
 - **`scripts/convex-push.mjs`** + `"convex:push"`: runs
   `node_modules/.bin/convex dev --once`, then writes `convex-deployed.json`
   with the tree. Refuses a non-`dev:` `CONVEX_DEPLOYMENT`, like
-  `e2e/support/convex.ts` does.
+  `e2e/support/convex.ts` does. Exports the push so `e2e.mjs` reuses it.
 
 ### Security
 
@@ -75,6 +90,8 @@ test:status ◄── reads all three ──  "verify: green …" / "e2e: no gre
 - `test:status` is read-only and takes no input except an optional commit-ish
   passed to `git rev-parse` through `execFileSync` (argv, not a shell string).
 - `convex:push` is dev-only by the same `^dev:` guard as the E2E helpers.
+  `e2e:full` reuses that guard before its own push.
+- The fingerprint never reads `.env.local`: `fs.statSync` only (mtime, size).
 
 ## Done when
 1. A dev runs `npm run verify` on a clean tree, then `npm run test:status`, and sees `verify: green` with the tree and log path, plus `e2e: no green`. After `npm run e2e:full` passes, `test:status` shows both green and exits 0. After any file edit, both say `no green` and it exits 1. Evidence: the three outputs in the handoff.
@@ -84,6 +101,7 @@ test:status ◄── reads all three ──  "verify: green …" / "e2e: no gre
 - `statusFor` (`lib/testHistory.ts`): a tree with a green verify and e2e → both green with their log paths; a tree that only failed → `no green`, plus the last failure's refs and log; a different tree's green never counts for this one.
 - `appendRun` / `recordGreen`: a later failing run on a tree that was green leaves the green in place and adds a history line; a run with `result: "env-fail"` is never recorded green; a store directory that doesn't exist yet is created.
 - `flakyInLast` (`lib/testHistory.ts`): a test that is `flaky` in 2 of the last 10 `e2e-full` runs is listed with its count; flakes older than the last 10 runs aren't; `e2e-rerun` lines don't double-count.
+- `statusFor` freshness (`lib/testHistory.ts`): an e2e green for this tree is `no green` when the `nodeModules` or `envLocal` fingerprint differs from now, or when it is older than 7 days, and the line says which; a verify green ignores `envLocal`.
 
 ## Dependencies
 - Blocked by: `backlog/TS-02-unit-layer-flakes-and-levers.md` (the `treeHash`

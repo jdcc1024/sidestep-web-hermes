@@ -112,6 +112,9 @@ copy == intended result
 Reversed (or previously applied) patch detected!  Skipping patch.
 ```
 
+**Amended 2026-12-07** (JCC's T2 condition): `sidestep-dev`, `sidestep-sdet` and `sidestep-website-dev` diffs
+and TS-04 changed per [`trust-last-green-check.md`](trust-last-green-check.md), which holds the new proof.
+
 The re-apply guard shows that running the command twice fails at the dry run and changes nothing. The 10-26
 files in `~/sidestep/docs/gates/process-e2e-skill-diffs/` are superseded by these and shouldn't be applied
 on their own: after this set, they'd fail as "previously applied" or conflict.

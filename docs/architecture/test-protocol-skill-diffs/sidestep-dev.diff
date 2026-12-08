@@ -1,6 +1,6 @@
 --- a/skills/sidestep-dev/SKILL.md
 +++ b/skills/sidestep-dev/SKILL.md
-@@ -41,20 +41,73 @@
+@@ -41,20 +41,82 @@
     - `git diff --stat main..HEAD`
     - that nothing was deleted outside the issue's scope
     - that the acceptance tests are unchanged (`git diff <sdet-commit>..HEAD -- <test files>` must be empty)
@@ -8,7 +8,8 @@
 +   - verify is green **for this tree**: `npm run test:status`. If it says
 +     `verify: green`, Claude's run counts; cite the line. Run `npm run verify`
 +     yourself only if it says `no green` (you or Claude changed a file since).
-+     Until `test:status` exists: only if a file changed since Claude's pass.
++     Until `test:status` exists, run `npm run verify` yourself once. Don't
++     judge whether a file changed.
  5. **Fix small gaps**, or re-brief Claude once for big ones. If it still fails
     after 2 Claude runs, block with the evidence. Don't burn a third run.
 -6. **Hand off.** `kanban_request_review(summary, metadata, reviewer="ss-sdet")`, with `branch`,
@@ -20,9 +21,14 @@
 +   related <changed files> --run`, and the acceptance spec on desktop only
 +   (`npx playwright test <spec> --project=desktop`). On red, `--last-failed`
 +   once, never the whole suite.
-+7. **E2E once per handed-off tree.** When the branch is final, run
++7. **E2E once per handed-off tree.** When the branch is final,
++   `git status --short` must print nothing: commit or move strays first,
++   because a green covers untracked files the branch won't carry. Then run
 +   `npm run test:status`. If `e2e: green` for this tree, cite it. Otherwise
-+   `npm run e2e:full` once. It reruns failures once by itself:
++   `npm run e2e:full` once. Until `test:status` exists, run
++   `npx convex dev --once` right before it, so the suite runs against this
++   tree's functions (TS-04 makes `e2e:full` push them itself). It reruns
++   failures once by itself:
 +   - **Pass:** receipt written. Each `flake:` line is a test that failed once
 +     and passed on rerun; list them in the handoff (see the flake rule below).
 +   - **Fail** (a test failed twice): real. Fix it, then `e2e:full` again.
@@ -38,15 +44,18 @@
 +## Land card: `[NNNN] Land on main + push`
 +
 +1. `git switch main && git merge --ff-only <branch>` (rebase first if main
-+   moved), then `npx convex dev --once`.
-+2. `npm run test:status`. For each layer that says `green` for the merged
-+   tree, cite the line and don't rerun. An ff-only merge of a handed-off
-+   tree is usually green on both.
-+3. Otherwise: `npm run verify` (`-- --build` if deps, config or routing
-+   changed), then `npm run e2e:full` once. Same pass/fail rules as step 7.
-+   After a dependency bump, run `npx playwright install chromium` first.
-+   Don't push a red tree.
-+4. Push. Put the `test:status` lines in the handoff.
++   moved), then `npx convex dev --once`. `git status --short` must print
++   nothing, and without a rebase `HEAD` must be the commit SDET passed.
++2. `npm run test:status HEAD` (the committed tree, which is what you push).
++   Cite a layer and don't rerun it only if it says `green`, and for verify
++   only a green whose steps include `build`. An ff-only merge of a
++   handed-off tree is usually e2e green. Until `test:status` exists, trust
++   no receipt at land: run step 3 in full.
++3. Otherwise: `npm run verify -- --build` and/or `npm run e2e:full` once.
++   Same pass/fail rules as step 7. After a dependency bump, run
++   `npx playwright install chromium` first. Don't push a red tree.
++4. Push, then `git fetch origin` and `git rev-parse main origin/main`: the
++   two lines must match. Put them and the `test:status` lines in the handoff.
 +
 +## Test protocol (TA-08)
 +
@@ -57,8 +66,8 @@
 +| full | `npm run e2e:full` | once per handed-off or landed tree, if `test:status` has no green |
 +
 +`npm run test:status` before any gate or full run, always. Until it exists,
-+use `npm run e2e:check` for E2E, and skip a verify rerun when no file changed
-+since the last pass (`git status --short` clean, no edit since).
++use `npm run e2e:check` for E2E, run `npm run verify` once yourself rather
++than judging whether a file changed, and land trusts no receipt.
 +
 +**Flakes.** Name every `flake:` line in your handoff. Until `test:status`
 +exists, also comment each one on the `[process] E2E flake log` card
