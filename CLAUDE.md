@@ -303,6 +303,7 @@ cannot do:**
 - Name tests descriptively: "should [behavior] when [condition]"
 - Test behavior, not implementation details
 - Aim for confidence, not coverage percentage
+- Run `npm run test:status` before rerunning verify or E2E; if it prints a green line for this tree, cite that line instead of rerunning
 
 ### Git Commits
 
