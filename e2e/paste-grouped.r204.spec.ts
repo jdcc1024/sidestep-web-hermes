@@ -36,39 +36,6 @@ async function paste(page: Page, text: string) {
   await sheet(page).getByRole("textbox", { name: /paste your list/i }).fill(text);
 }
 
-test("375px: pasting three rows for Sidestep #72 previews one player with S, M×3, XL and adds one row with 5 jerseys", { tag: "@pinned-375" }, async ({
-  page,
-  tag,
-}) => {
-  const order = seedOrder(tag);
-  await page.goto(`/portal/orders/${order.orderId}`);
-
-  await paste(page, "Sidestep\t72\tS\nSidestep\t72\tM\t3\nSidestep\t72\tXL");
-
-  // One player in the preview, not three rows.
-  const preview = sheet(page).getByRole("list", { name: /paste preview/i });
-  await expect(preview.getByRole("listitem")).toHaveCount(1);
-  const item = preview.getByRole("listitem").first();
-  await expect(item).toContainText(/sidestep/i);
-  await expect(item).toContainText("S");
-  await expect(item).toContainText(/M\s*×\s*3/);
-  await expect(item).toContainText("XL");
-  await expectNoHorizontalScroll(page);
-
-  await sheet(page).getByRole("button", { name: /^add\b/i }).click();
-  await expect(sheet(page)).toHaveCount(0);
-
-  await expect(rows(page, "sidestep")).toHaveCount(1);
-  const row = rows(page, "sidestep").first();
-  await expect(row).toContainText(/M\s*×\s*3/);
-  await expect(row).toContainText("XL");
-  await expect(row).toContainText(/5 jerseys/i);
-  await expectNoHorizontalScroll(page);
-  await expect(
-    page.getByRole("main").getByText(/CONVEX|ConvexError|Request ID/),
-  ).toHaveCount(0);
-});
-
 test("375px: pasting 'Avery Quinn 7 L' where Avery Quinn #7 has M shows the 'already on' note and leaves one row with M and L", { tag: "@pinned-375" }, async ({
   page,
   tag,

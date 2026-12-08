@@ -70,11 +70,12 @@ test("a signed-out visitor is sent from /portal to sign-in, but can open a playe
 test.describe("captain invite link", () => {
   test.use({ storageState: SIGNED_OUT });
 
-  test("/invite?token=<id> lands on sign-up and sets the HTTP-only invite cookie", async ({
+  test("/invite?token=<id> lands on sign-up and sets the HTTP-only invite cookie", { tag: "@pinned-375" }, async ({
     page,
     context,
     tag,
   }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(`/invite?token=${tag}`);
     await expect(page).toHaveURL(/\/sign-up/);
 

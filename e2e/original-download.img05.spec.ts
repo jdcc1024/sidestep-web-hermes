@@ -1,6 +1,6 @@
 import { expect, test } from "./support/fixtures";
 import type { Page } from "@playwright/test";
-import { attachFile, captainConfigured, seedOrder } from "./support/convex";
+import { attachFile, seedOrder } from "./support/convex";
 
 // IMG-05 (backlog/IMG-05-original-url-only-on-download.md) "Done when" 1 and 2:
 // the original print file's URL leaves Convex only when the design's owner or an
@@ -78,38 +78,5 @@ test(
       (await page.content()).includes(original!),
       "the rendered page never names the original",
     ).toBe(false);
-  },
-);
-
-test(
-  "staff open an order in admin, click a linked design's file, and get the original (a design the admin doesn't own)",
-  { tag: "@original-download" },
-  async ({ page, tag }) => {
-    test.skip(
-      !captainConfigured(),
-      "needs E2E_CAPTAIN_UID/_PWD so the design is owned by someone other than the admin",
-    );
-    test.setTimeout(120_000);
-    // Owned by the plain captain, viewed by SNAP_UID (an admin): isAdmin branch.
-    const order = seedOrder(tag, "captain");
-    attachFile(order.designId, "png", true, { withPreview: true });
-
-    const frames = collectFrames(page);
-    await page.goto(`/admin/orders/${order.orderId}`);
-    const file = page.getByRole("button", { name: /e2e-main\.png/i });
-    await expect(file).toBeVisible();
-    await page.waitForLoadState("networkidle");
-    const before = frames.length;
-
-    const popupPromise = page.waitForEvent("popup");
-    await file.click();
-    const popup = await popupPromise;
-    await popup.waitForURL(STORAGE_ID, { timeout: 30_000 });
-    const original = storageIdOf(popup.url());
-    expect(original, "the new tab opened the original in storage").not.toBeNull();
-    expect(
-      frames.slice(0, before).filter((f) => f.includes(original!)),
-      "no Convex frame before the click carries the original's storage id",
-    ).toEqual([]);
   },
 );

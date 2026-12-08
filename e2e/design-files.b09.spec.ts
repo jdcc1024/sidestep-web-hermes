@@ -55,7 +55,9 @@ test(
 
 test(
   "an admin opens a design with one file whose original is missing: that tile shows the missing label with no Download and no Set as main; Remove takes it off the page and the other file keeps its Download",
+  { tag: "@pinned-375" },
   async ({ page, tag }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
     test.setTimeout(120_000);
     const order = seedOrder(tag);
     attachFile(order.designId, "png", true, { withPreview: true });
@@ -88,10 +90,11 @@ test(
   },
 );
 
-test("a gallery holds a non-picture file whose original is missing: its card shows the missing label and no Download", async ({
+test("a gallery holds a non-picture file whose original is missing: its card shows the missing label and no Download", { tag: "@pinned-375" }, async ({
   page,
   tag,
 }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
   test.setTimeout(120_000);
   const order = seedOrder(tag);
   attachFile(order.designId, "png", true, { withPreview: true });

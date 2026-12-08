@@ -99,7 +99,7 @@ test("a captain opening the dashboard and then a design with a print-size PNG se
   ).toBeLessThan(1024 * 1024);
 });
 
-test("375px: on the design page a gallery picture opens full size (<= 2048w) and the file's download link still gives the original", async ({
+test("375px: on the design page a gallery picture opens full size (<= 2048w) and the file's download link still gives the original", { tag: "@pinned-375" }, async ({
   page,
   tag,
 }) => {

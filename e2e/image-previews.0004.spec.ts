@@ -35,12 +35,13 @@ async function makeOrderForm(page: Page, orderId: string) {
   return link;
 }
 
-test("375px: a print-size PNG main picture shows on the form, the page downloads under 300 KB of images, and tap-to-enlarge never fetches the print file", async ({
+test("375px: a print-size PNG main picture shows on the form, the page downloads under 300 KB of images, and tap-to-enlarge never fetches the print file", { tag: "@pinned-375" }, async ({
   page,
   browser,
   tag,
   browserErrors,
 }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
   const order = seedOrder(tag);
   const { bytes } = await attachBigPng(order.designId, true, {
     withPreview: true,

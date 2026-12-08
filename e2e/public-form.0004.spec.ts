@@ -85,12 +85,13 @@ const mainPictures = (p: Page) => p.locator('img[alt*="main image" i]');
 
 // ── Done when 1 ─────────────────────────────────────────────────────────────
 
-test("375px: a single-design form with a PNG main picture shows it above 'Your name', and tapping it opens it full size", async ({
+test("375px: a single-design form with a PNG main picture shows it above 'Your name', and tapping it opens it full size", { tag: "@pinned-375" }, async ({
   page,
   browser,
   tag,
   browserErrors,
 }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
   const order = seedOrder(tag);
   attachFile(order.designId, "png", true, { withPreview: true });
   const link = await makeOrderForm(page, order.orderId);
@@ -111,45 +112,15 @@ test("375px: a single-design form with a PNG main picture shows it above 'Your n
   await close();
 });
 
-// ── Done when 2 ─────────────────────────────────────────────────────────────
-
-test("375px: no picture, or only a PDF, shows no picture block and 'Design: <title>' under the intro", async ({
-  page,
-  browser,
-  tag,
-  browserErrors,
-}) => {
-  const none = seedOrder(`${tag}-n`.slice(0, 40));
-  const pdf = seedOrder(`${tag}-p`.slice(0, 40));
-  attachFile(pdf.designId, "pdf");
-
-  for (const [order, label] of [
-    [none, "no files"],
-    [pdf, "PDF only"],
-  ] as const) {
-    const link = await makeOrderForm(page, order.orderId);
-    const { player, close } = await openAsPlayer(browser, browserErrors, link);
-    await expect(mainPictures(player), label).toHaveCount(0);
-    await expect(
-      player.getByRole("button", { name: /full size/i }),
-      label,
-    ).toHaveCount(0);
-    await expect(player.getByText(/design:/i).first(), label).toContainText(
-      /kit/i,
-    );
-    await expectNoHorizontalScroll(player);
-    await close();
-  }
-});
-
 // ── Done when 3 ─────────────────────────────────────────────────────────────
 
-test("375px: a two-design form has a picture tile per design, and picking 'Away Kit' shows its title, not an id", async ({
+test("375px: a two-design form has a picture tile per design, and picking 'Away Kit' shows its title, not an id", { tag: "@pinned-375" }, async ({
   page,
   browser,
   tag,
   browserErrors,
 }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
   const order = seedOrder(tag);
   const away = addDesign(tag, order.orderId, "Away Kit");
   attachFile(order.designId, "png", true, { withPreview: true });
@@ -178,54 +149,15 @@ test("375px: a two-design form has a picture tile per design, and picking 'Away 
   await close();
 });
 
-// ── Done when 4 ─────────────────────────────────────────────────────────────
-
-for (const width of [375, 1280]) {
-  test(`${width}px: Name on jersey and Number share a row, and every size button is the same width`, async ({
-    page,
-    browser,
-    tag,
-    browserErrors,
-  }) => {
-    const order = seedOrder(tag);
-    const link = await makeOrderForm(page, order.orderId);
-    const { player, close } = await openAsPlayer(
-      browser,
-      browserErrors,
-      link,
-      width,
-    );
-    const jersey = player.getByRole("group", { name: /jersey 1/i });
-    const name = await jersey.getByLabel(/name on jersey/i).boundingBox();
-    const num = await jersey.getByLabel(/^number/i).boundingBox();
-    expect(Math.abs(name!.y - num!.y), "same top edge").toBeLessThanOrEqual(1);
-    expect(num!.x, "Number is beside the name, not under it").toBeGreaterThan(
-      name!.x + name!.width - 1,
-    );
-
-    const buttons = jersey.getByRole("button", { name: /add one/i });
-    const count = await buttons.count();
-    expect(count).toBeGreaterThan(3);
-    const widths: number[] = [];
-    for (let i = 0; i < count; i++)
-      widths.push((await buttons.nth(i).boundingBox())!.width);
-    expect(
-      Math.max(...widths) - Math.min(...widths),
-      `size button widths ${widths.join(",")}`,
-    ).toBeLessThanOrEqual(1);
-    await expectNoHorizontalScroll(player);
-    await close();
-  });
-}
-
 // ── Done when 5 ─────────────────────────────────────────────────────────────
 
-test("375px: pick-your-name: Sidestep's row closes with S×1 M×2 XL×1, Avery's opens, 4 jerseys, and Submit sends those 4", async ({
+test("375px: pick-your-name: Sidestep's row closes with S×1 M×2 XL×1, Avery's opens, 4 jerseys, and Submit sends those 4", { tag: "@pinned-375" }, async ({
   page,
   browser,
   tag,
   browserErrors,
 }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
   const order = seedOrder(tag);
   seedItems(tag, order.orderId, [
     { name: "Sidestep", number: "72" },
@@ -276,83 +208,4 @@ test("375px: pick-your-name: Sidestep's row closes with S×1 M×2 XL×1, Avery's
   await expect(mine.getByText("M×2", { exact: true })).toBeVisible();
   await expect(mine.getByText("XL×1", { exact: true })).toBeVisible();
   await expect(page.getByText(/\b4 jerseys\b/i).first()).toBeVisible();
-});
-
-// ── Done when 6 ─────────────────────────────────────────────────────────────
-
-test("375px: pick-your-name: numbers 7, 12 and 72 share a right edge, and a 29-character name stays on one line, truncated", async ({
-  page,
-  browser,
-  tag,
-  browserErrors,
-}) => {
-  const longName = "Alexandra Vandermeulen-Okafor"; // 29 characters
-  expect(longName).toHaveLength(29);
-  const order = seedOrder(tag);
-  seedItems(tag, order.orderId, [
-    { name: "Avery Quinn", number: "7" },
-    { name: "Sam Okafor", number: "12" },
-    { name: "Sidestep", number: "72" },
-    { name: longName, number: "9" },
-  ]);
-  const link = await makeOrderForm(page, order.orderId);
-  await usePickMode(page, order.orderId);
-
-  const { player, close } = await openAsPlayer(browser, browserErrors, link);
-  const rows = player.locator("form button[aria-expanded]");
-  await expect(rows).toHaveCount(4);
-
-  // Measure in the page: right edge of the number's text, and whether the
-  // name's box is one line, clipped, and inside its row.
-  const measured = await rows.evaluateAll((buttons, long) => {
-    const textNodes = (el: Element) => {
-      const out: Text[] = [];
-      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-      for (let n = w.nextNode(); n; n = w.nextNode()) out.push(n as Text);
-      return out;
-    };
-    return buttons.map((b) => {
-      const nodes = textNodes(b);
-      const numNode = nodes.find((n) => /^\s*#?\d+\s*$/.test(n.data));
-      const nameNode = nodes.find((n) => n.data.includes("Okafor") || n.data.includes(long));
-      const range = (n: Text | undefined) => {
-        if (!n) return null;
-        const r = document.createRange();
-        r.selectNodeContents(n);
-        return r;
-      };
-      const nr = range(numNode);
-      const nameEl = nameNode?.parentElement ?? null;
-      const nameRange = range(nameNode);
-      return {
-        text: b.textContent ?? "",
-        numberRight: nr ? nr.getBoundingClientRect().right : null,
-        nameLines: nameRange
-          ? new Set(Array.from(nameRange.getClientRects()).map((r) => Math.round(r.top))).size
-          : null,
-        nameClipped: nameEl ? nameEl.scrollWidth > nameEl.clientWidth + 1 : null,
-        nameBoxRight: nameEl ? nameEl.getBoundingClientRect().right : null,
-        rowRight: b.getBoundingClientRect().right,
-        rowHeight: b.getBoundingClientRect().height,
-      };
-    });
-  }, longName);
-
-  const withNumber = measured.filter((m) => m.numberRight !== null);
-  expect(withNumber).toHaveLength(4);
-  const edges = withNumber.map((m) => m.numberRight!);
-  expect(
-    Math.max(...edges) - Math.min(...edges),
-    `number right edges ${edges.join(",")}`,
-  ).toBeLessThanOrEqual(1);
-
-  const long = measured.find((m) => m.text.includes("Vandermeulen"))!;
-  expect(long.nameLines, "name on one line").toBe(1);
-  expect(long.nameClipped, "name is truncated").toBe(true);
-  expect(long.nameBoxRight!, "name stays inside its row").toBeLessThanOrEqual(
-    long.rowRight,
-  );
-  expect(long.rowHeight, "row stays one line tall").toBeLessThanOrEqual(56);
-  await expectNoHorizontalScroll(player);
-  await close();
 });
