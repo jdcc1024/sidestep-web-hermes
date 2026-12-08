@@ -152,7 +152,7 @@ frame, and adding the chip keeps every row at 62px.
 |---|---|---|
 | 1 list | `list-375-{light,dark}.png` | Captain's order list. #8 shared, #1 and #01 not flagged, Needs sizes unchanged. |
 | 2 sheet | `sheet-375-{light,dark}.png` | Add a player with a taken number: the hint, button unchanged. |
-| 3 paste | `paste-375-{light,dark}.png` | Size banner, header row skipped (if Q4 = yes), duplicate chips, new row note. |
+| 3 paste | `paste-375-{light,dark}.png` | Size banner, header row skipped (if Q4 = yes), duplicate chips, new row note, `#8` grey like the list (S6). |
 | 4 admin | `admin-375-{light,dark}.png` | Locked list, #8 still marked, Order Size Confirmed checked. |
 
 ## 5. Duplicate-number warning
@@ -249,6 +249,15 @@ the paste is never rejected for it.
 | S4 | The banner's size list is hard to keep correct. | The banner reads its list from the same constant the parser uses (`SIZE_OPTIONS` today), never typed into copy. | When the per-cut ticket lands, the banner follows it without a copy change. |
 | S5 (optional, Q4) | Header row `Name,Number,Size` becomes a player `Name #Number` that blocks confirm. | The **first** row is skipped when no cell in it is a number and it has a cell that reads as a heading (`name`, `number`, `#`, `no`, `size`, `how many`, `qty`, `ordered by`, case-insensitive). The preview shows it as a skipped row: `Looks like column headings. Skipped.` | Copying a whole sheet with the heading row is the most common way to trigger the size warning, and today it leaves a junk player that blocks confirm. This one is a behaviour change, so it's Q4 for JCC. |
 
+**S6. Number colour (JCC, Gate 1 review, 2026-12-07).** Paste preview rows show the number
+like the order list: name `font-medium text-foreground`, then `#8` in
+`font-normal text-muted-foreground`, the exact span in `PlayerRow.tsx` (lines 86–94). Today
+`PasteList.tsx:297` prints `jerseyLabel(name, number)` as one black string. Render name and
+number as two parts and reuse PlayerRow's span (lifting it into a shared piece is the dev's
+call). Don't pick a grey: `text-muted-foreground` is the token. A row with no number shows the
+name alone, a row with neither keeps today's label, and the preview keeps wrapping
+(`break-words`) rather than truncating like the list row.
+
 Not changed: the `Needs sizes` chip, the counts, the admin confirm gate message, and the
 fact that the typed value is not kept after Add (see §7, last point).
 
@@ -338,13 +347,16 @@ Bad-paste size:
     none do.
 17. If Q4 = yes: a first row `Name,Number,Size` (comma or tab) is shown as skipped and adds
     no player. A first row `Abbott,8,M` is never skipped.
+18. In the paste preview, `#8` has the same computed colour and weight as `#8` on the order
+    list row (`text-muted-foreground`, normal weight), in light and dark. The name stays
+    `text-foreground`, medium.
 
 ## 9. Proposed build cards (≤3)
 
 | Card | Scope | Tests (current protocol) |
 |---|---|---|
 | V-01 Duplicate-number marker | A pure rule in `lib/` (same-design shared numbers, §5.2). The chip on `PlayerRow`, the design count line, the hint in `PlayerSheet`. Not in `checks.ts`. | `.ts` for the rule (AC 2–6). E2E at 375: captain adds two #8s, sees both markers, renames one, markers go; admin confirms with #8 shared (AC 1, 5, 7, 8). |
-| V-02 Paste polish | Duplicate chip in the preview (AC 9). Banner S1, row note S2, toast S3, list from one source S4. | `.ts`: the unknown-size summary and note text. **The existing `paste.test.ts` lines 236, 245 and 330 pin the old wording** (`isn't a size we make`) and must be updated, not deleted. E2E at 375: paste with `youth L` shows the banner; Add; toast. |
+| V-02 Paste polish | Duplicate chip in the preview (AC 9). Banner S1, row note S2, toast S3, list from one source S4, number colour S6 (AC 18). | `.ts`: the unknown-size summary and note text. **The existing `paste.test.ts` lines 236, 245 and 330 pin the old wording** (`isn't a size we make`) and must be updated, not deleted. E2E at 375: paste with `youth L` shows the banner; Add; toast. |
 | V-03 Header row skip (only if Q4 = yes) | S5. | `.ts` for the detection (AC 17). Extends the existing paste E2E with a header row. |
 
 If the cap is tight, V-03 can fold into V-02 (same file, same tests). Done-when sentences
@@ -372,6 +384,11 @@ Reply template: `1 ok, 2 ok, 3 ok, 4 ok, 5 ok` (or replace any number with your 
 | Q2 | Sheet hint: say it's allowed, or just state the fact? | A) "…You can still save, and both jerseys will say 8." B) "Abbott already has #8." | **A**. Without it, the amber reads as "not allowed". |
 | Q3 | Customer roster examples. `artifacts/examples/customer/` has only the three empty templates (01–03.md) as of 2026-11-03. **Non-blocking for this slice.** | Paste 1–3 real formats. Later. | Paste them when you can. Phase 2's factory export and name checks need them. |
 | Q4 | Skip a header row in paste (S5)? It's a small behaviour change. | Yes, in this slice as V-03. No, later. | **Yes**. It's the most common way the size warning fires, and today it leaves a player that blocks confirm. |
+| Q5 | Two other screens print `Abbott #8` as one black string: the player's own order card on `/portal` (`app/portal/page.tsx:257`, `JerseyResponseCard`) and the admin jersey-run table (`app/admin/jersey-runs/[id]/page.tsx:253`, `JerseyCell`). Match them to the order list? | A) Yes, one small follow-up card after V-02, reusing the same span. B) Fold into V-02. C) Leave. | **A**. Same look everywhere a name + number is a label, but V-02 stays about paste. |
+| Q6 | Places that deliberately differ: the public form's pick-your-name row (number first, only the `#` grey, per `0004-public-form.md` §4.4), and name + number inside sentences or buttons in the Add/Edit sheet (`Add Brennan #8 · 1 jersey`, the teal "already on" notice, the duplicate hint). | A) Keep as they are. B) Grey the number there too. | **A**. On the form the number is how a player finds their row, so it stays strong. In a sentence or on a teal button, a grey number is just lower contrast, not a label. |
+
+Scan for S6 (2026-12-07): the order list row (`PlayerRow`) is the reference, and the admin
+order page and portal order page both use it, so they already match. CSV is out of scope.
 
 ## Decisions (ss-ux, this card)
 
@@ -382,3 +399,5 @@ Reply template: `1 ok, 2 ok, 3 ok, 4 ok, 5 ok` (or replace any number with your 
   it on the list straight away.
 - Outline chip for "allowed, have a look", filled chip for "must fix". No grey, no red.
 - "our size list", not "a size we make", so the copy stays true once lists are per cut.
+- Paste preview number is `text-muted-foreground`, normal weight, the order list's span
+  (S6, JCC's Gate 1 review). Reuse the token, never a new grey.

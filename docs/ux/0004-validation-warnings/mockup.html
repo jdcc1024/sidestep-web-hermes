@@ -47,7 +47,9 @@
   .row { display:flex; align-items:center; gap:8px; min-height:56px; padding:8px 6px 8px 16px; border-top:1px solid var(--border); }
   .row .body { flex:1; min-width:0; }
   .row .name { font-size:14px; font-weight:500; }
-  .row .num { color:var(--muted-fg); font-weight:400; }
+  /* PlayerRow's number span: font-normal text-muted-foreground. Order list and
+     paste preview share it (JCC, Gate 1 review 2026-12-07). */
+  .num { color:var(--muted-fg); font-weight:400; }
   .chips { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:4px; font-size:12px; font-variant-numeric:tabular-nums; }
   .chip { display:inline-flex; align-items:baseline; border-radius:999px; background:var(--muted); padding:2px 8px; }
   .sz { font-weight:600; } .qty { font-weight:400; color:var(--count); margin-left:1px; }
@@ -204,7 +206,7 @@ if (FRAME === "paste") {
   tag.textContent = "3 · Captain: paste preview (both warnings)";
   const pasted = "Name,Number,Size\nAbbott,8,M\nBrennan,8,L\nCarver,1,XL\nDhillon,01,youth L\nEvans,23,2T\nFraser,43,M,2\nGill,21,";
   const item = (name, num, chips, note = "") =>
-    `<li><div class="pn">${name} #${num}</div><div class="chips">${chips}</div>${note}</li>`;
+    `<li><div class="pn">${name}<span class="num">&nbsp;#${num}</span></div><div class="chips">${chips}</div>${note}</li>`;
   const sizeNote = (row, typed) => `<p class="note">Row ${row}: <q>${typed}</q> isn't on our size list, so this row adds no jersey.</p>`;
   app.innerHTML = `<div class="backdrop" style="padding-top:24px"><div class="sheet" style="min-height:788px">
     <div class="sh-head"><h3>Paste a list</h3><p>Light. Paste name, number and size straight from Excel or Google Sheets. One row per jersey, or add a "how many" column after the size. Nothing is added until you confirm.</p><span class="x">✕</span></div>

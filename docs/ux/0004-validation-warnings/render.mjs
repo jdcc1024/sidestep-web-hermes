@@ -20,7 +20,10 @@ if (existsSync(chunks)) {
 }
 const page = pathToFileURL(join(here, "mockup.html")).href;
 const browser = await chromium.launch();
-for (const frame of ["list", "sheet", "paste", "admin"])
+// Optional frame names as args (e.g. `render.mjs paste`) re-export only those.
+const wanted = process.argv.slice(2);
+const frames = wanted.length ? wanted : ["list", "sheet", "paste", "admin"];
+for (const frame of frames)
   for (const theme of ["light", "dark"]) {
     const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2 });
     const p = await ctx.newPage();
@@ -33,6 +36,7 @@ for (const frame of ["list", "sheet", "paste", "admin"])
       scrollWidth: document.documentElement.scrollWidth,
       dup: [...document.querySelectorAll(".dup")].map((e) => e.textContent),
       rows: [...document.querySelectorAll(".row")].map((e) => Math.round(e.getBoundingClientRect().height)),
+      numColor: [...new Set([...document.querySelectorAll(".num")].map((e) => getComputedStyle(e).color))],
     }));
     console.log(file, JSON.stringify(m));
     await ctx.close();
