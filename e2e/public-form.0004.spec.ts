@@ -50,10 +50,13 @@ async function usePickMode(page: Page, orderId: string) {
   });
   await pick.check();
   await expect(pick).toBeChecked();
-  await page.reload();
-  await expect(
-    page.getByRole("radio", { name: /players pick their name from your list/i }),
-  ).toBeChecked();
+  // The radio is optimistic: wait until a reload reads the committed mode.
+  await expect(async () => {
+    await page.reload();
+    await expect(
+      page.getByRole("radio", { name: /players pick their name from your list/i }),
+    ).toBeChecked({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
 }
 
 // A player is an anonymous browser.

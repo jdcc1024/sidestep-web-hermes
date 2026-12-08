@@ -57,7 +57,7 @@ async function waitForPreview(tile: ReturnType<Page["getByTestId"]>, original: s
     )
     .not.toBe(original);
   await expect
-    .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
+    .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth), { timeout: PREVIEW_WAIT_MS })
     .toBeGreaterThan(0);
 }
 
