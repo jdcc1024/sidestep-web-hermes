@@ -19,9 +19,15 @@ import { attachFile, deleteOriginal, seedOrder } from "./support/convex";
 // Download is read through originalUrlFromDownload (it aborts the fetch), so no @original-download tag.
 
 // The dev-tools "N" badge is also a <nextjs-portal>, so look for the error dialog inside it.
+// Next also pre-renders a hidden dialog for its "vulnerability insight" badge, with no error
+// in it, so skip a dialog that holds only that insight. A real error replaces the insight in
+// the dialog (checked: 0 matches clean, 2 after an uncaught error or unhandled rejection).
+const NOT_INSIGHT_ONLY = ":not(:has([data-nextjs-vulnerability-insight]))";
 const noOverlay = async (page: Page) => {
   await expect(
-    page.locator("nextjs-portal [data-nextjs-dialog], nextjs-portal [data-nextjs-dialog-overlay]"),
+    page.locator(
+      `nextjs-portal [data-nextjs-dialog]${NOT_INSIGHT_ONLY}, nextjs-portal [data-nextjs-dialog-overlay]${NOT_INSIGHT_ONLY}`,
+    ),
   ).toHaveCount(0);
 };
 
