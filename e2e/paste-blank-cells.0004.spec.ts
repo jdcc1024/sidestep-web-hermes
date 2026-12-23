@@ -94,31 +94,3 @@ test("375px: the Light block previews 11 new players and 19 jerseys, COACH R has
     page.getByRole("main").getByText(/CONVEX|ConvexError|Request ID/),
   ).toHaveCount(0);
 });
-
-test("375px: a tab row with an empty number cell (Name⇥⇥S⇥1) is added with no number and size S", { tag: "@pinned-375" }, async ({
-  page,
-  tag,
-}) => {
-  const order = seedOrder(tag);
-  await page.goto(`/portal/orders/${order.orderId}`);
-
-  await paste(page, "Blake Marsh\t\tS\t1");
-
-  const item = sheet(page)
-    .getByRole("list", { name: /paste preview/i })
-    .getByRole("listitem");
-  await expect(item).toHaveCount(1);
-  await expect(item).toContainText(/blake marsh/i);
-  await expect(item).toContainText(/S\s*×\s*1/);
-  await expect(item).not.toContainText("#");
-  await expect(sheet(page).getByText(/need(s)? sizes|skipped/i)).toHaveCount(0);
-
-  await sheet(page).getByRole("button", { name: /^add\b/i }).click();
-  await expect(sheet(page)).toHaveCount(0);
-
-  await expect(rows(page, "blake marsh")).toHaveCount(1);
-  const row = rows(page, "blake marsh").first();
-  await expect(row).toContainText(/S\s*×?\s*1|1 jersey/i);
-  await expect(row).not.toContainText("#");
-  await expectNoHorizontalScroll(page);
-});

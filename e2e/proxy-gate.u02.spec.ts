@@ -54,9 +54,10 @@ test("a signed-out visitor is sent from /portal to sign-in, but can open a playe
   visitor.on("pageerror", (e) => browserErrors.push(`pageerror: ${e.message}`));
 
   // Protected: /portal -> sign-in.
-  await visitor.goto("/portal");
-  await expect(visitor).toHaveURL(/\/sign-in/);
-  await expect(visitor.getByText(/sign in/i).first()).toBeVisible();
+  // "commit", not "load": Clerk's dev handshake redirects can eat the 20 s navigation timeout.
+  await visitor.goto("/portal", { waitUntil: "commit" });
+  await expect(visitor).toHaveURL(/\/sign-in/, { timeout: 20_000 });
+  await expect(visitor.getByText(/sign in/i).first()).toBeVisible({ timeout: 20_000 });
   await expectNoHorizontalScroll(visitor);
 
   // Public: the player form renders, and the visitor is not bounced.
@@ -70,11 +71,12 @@ test("a signed-out visitor is sent from /portal to sign-in, but can open a playe
 test.describe("captain invite link", () => {
   test.use({ storageState: SIGNED_OUT });
 
-  test("/invite?token=<id> lands on sign-up and sets the HTTP-only invite cookie", async ({
+  test("/invite?token=<id> lands on sign-up and sets the HTTP-only invite cookie", { tag: "@pinned-375" }, async ({
     page,
     context,
     tag,
   }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(`/invite?token=${tag}`);
     await expect(page).toHaveURL(/\/sign-up/);
 

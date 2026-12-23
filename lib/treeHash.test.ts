@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { treeHash } from "./treeHash";
 
 // Spec: backlog/PROC-01-e2e-dev-loop.md §1. "Same tree" is `git write-tree` of
@@ -27,16 +27,19 @@ const write = (name: string, body: string) => {
   fs.writeFileSync(path.join(dir, name), body);
 };
 
-beforeAll(() => {
+// Every case gets its own repo with the same committed baseline, so no case
+// depends on what another left behind (order-independent, shuffle-safe).
+beforeEach(() => {
   dir = fs.mkdtempSync(path.join(process.env.TMPDIR ?? os.tmpdir(), "treehash-"));
   git("init", "-q");
   write(".gitignore", "ignored/\n.e2e-receipt.json\n");
   write("a.txt", "one\n");
+  write("b.txt", "two\n");
   git("add", "-A");
   git("commit", "-q", "-m", "init");
 });
 
-afterAll(() => {
+afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
@@ -46,10 +49,10 @@ describe("treeHash", () => {
   });
 
   it("should be the same before and after committing the same content", () => {
-    write("b.txt", "two\n");
+    write("c.txt", "three\n");
     const before = treeHash(dir);
     git("add", "-A");
-    git("commit", "-q", "-m", "add b");
+    git("commit", "-q", "-m", "add c");
     expect(treeHash(dir)).toBe(before);
   });
 

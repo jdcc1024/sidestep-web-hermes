@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   isPlayerItem,
   itemLabel,
+  playerLabel,
   removedItemMessage,
   sizeChip,
   sizeQtyText,
@@ -20,6 +21,20 @@ describe("itemLabel", () => {
   it("should say `No name` when the item has neither", () => {
     expect(itemLabel({})).toBe("No name");
     expect(itemLabel({ name: "  ", number: "" })).toBe("No name");
+  });
+});
+
+describe("playerLabel", () => {
+  it("should say `Blank jerseys` for a player with no name and no number", () => {
+    expect(playerLabel({})).toBe("Blank jerseys");
+  });
+
+  it("should join name and number as `<Name> #<Number>`", () => {
+    expect(playerLabel({ name: "Sidestep", number: "72" })).toBe("Sidestep #72");
+  });
+
+  it("should say `Blank jerseys` when name and number are only whitespace", () => {
+    expect(playerLabel({ name: "  ", number: " " })).toBe("Blank jerseys");
   });
 });
 

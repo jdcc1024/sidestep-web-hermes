@@ -14,11 +14,14 @@ import {
   type Download,
   type EgressLine,
 } from "../../lib/e2eEgress";
-import { cleanup, newTag } from "./convex";
+import { createCleanupQueue, type CleanupQueue } from "../../lib/e2eCleanupQueue";
+import { cleanupAsync, newTag } from "./convex";
 import { EGRESS_LOG } from "./global-teardown";
 
 // Every E2E test gets:
-//  - `tag`: a unique id; data made through it is deleted after the test.
+//  - `tag`: a unique id; data made through it is deleted in the background
+//    after the test; the worker fails at the end if any cleanup failed
+//    (TS-03 P4b).
 //  - a console/page-error collector that fails the test on any browser error.
 //    `allowBrowserErrors.push(/pattern/)` lets a test expect one, e.g. a
 //    refused mutation: Convex dev forwards the server's ConvexError to the
@@ -41,19 +44,35 @@ const IGNORED = [
   /\[HMR\]/,
 ];
 
-export const test = base.extend<{
+type TestFixtures = {
   tag: string;
   allowBrowserErrors: RegExp[];
   browserErrors: string[];
   storageEgress: void;
-}>({
+};
+
+type WorkerFixtures = {
+  cleanupQueue: CleanupQueue;
+};
+
+export const test = base.extend<TestFixtures, WorkerFixtures>({
+  // One queue per worker: cleanups run off the tests' critical path, and the
+  // worker's teardown waits for all of them, failing if any did.
+  cleanupQueue: [
+    async ({}, provide) => {
+      const queue = createCleanupQueue();
+      await provide(queue);
+      await queue.drain();
+    },
+    { scope: "worker", auto: true },
+  ],
   allowBrowserErrors: async ({}, provide) => {
     await provide([]);
   },
-  tag: async ({}, provide) => {
+  tag: async ({ cleanupQueue }, provide) => {
     const tag = newTag();
     await provide(tag);
-    cleanup(tag);
+    cleanupQueue.enqueue(tag, () => cleanupAsync(tag));
   },
   browserErrors: [
     async ({ page, allowBrowserErrors }, provide) => {

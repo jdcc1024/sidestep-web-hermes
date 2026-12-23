@@ -1,0 +1,41 @@
+--- a/skills/sidestep-architect/SKILL.md
++++ b/skills/sidestep-architect/SKILL.md
+@@ -48,9 +48,38 @@
+    - say when it's done in the two-layer format below (no long criteria list)
+    - name the files it will likely touch
+    - say `Blocked by:` other issue ids when order matters
++   - list what it **breaks on purpose** (below)
+    Use a prefix per initiative (e.g. `F-` for 0001 FAQ). Check that the ids
+    aren't already taken: `ls backlog | cut -d- -f1-2 | sort -u`.
+ 
++### Breaks on purpose (P8, JCC 2026-10-21)
++
++When an issue changes a rule older tests rely on (IMG-04: "pictures only
++from the preview"; IMG-05: "no original URL before Download"), find every
++spec and fixture that encodes the old rule **before** the build, so SDET
++updates them on the acceptance-test branch instead of the dev's full run
++finding them one failure at a time (IMG-04: 33 failures, 23 min of reruns,
++one changes-requested round).
++
++1. Name the old behaviour as something you can grep: a function, a field, a
++   URL shape, a locator, a seed option (e.g. `attachBigPng(…, false)`,
++   `href` of the original, `/add item/i`).
++2. `grep -rn <it> e2e/ convex/_e2e.ts lib/*.test.ts convex/*.test.ts`.
++3. Add to the issue's `## Notes`:
++
++   ```markdown
++   ### Breaks on purpose
++   | File:line | Encodes the old rule | Update to |
++   |---|---|---|
++   | e2e/support/convex.ts:250 `attachBigPng` | attaches a main with no preview | seed a preview by default |
++   ```
++
++   Write `Breaks on purpose: none (grepped <terms>)` when the list is empty,
++   so the reviewer can tell "checked" from "forgot".
++4. The list is for updating tests to the new rule, never for deleting or
++   loosening them. If a test can't be updated without losing what it checks,
++   say so in `needs_decision`.
++
+ ### Issue "done" format (JCC, 2026-10-02): light while UX is moving
+ 
+ Replace `## Acceptance Criteria` with these two sections. SDET writes exactly

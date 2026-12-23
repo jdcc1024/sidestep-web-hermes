@@ -100,11 +100,12 @@ function isoDate(daysAhead: number) {
   return d.toISOString().slice(0, 10);
 }
 
-test("a player who submitted through the order form signs in and sees their jersey with the right name, number and size", async ({
+test("a player who submitted through the order form signs in and sees their jersey with the right name, number and size", { tag: "@pinned-375" }, async ({
   page,
   browser,
   tag,
 }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
   const order = seedOrder(tag);
   // The email the signed-in session carries (listMyResponses matches on it),
   // read from Clerk rather than assumed equal to the sign-in identifier.

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0004 mockup: validation warnings (slice 1)</title>
+<!--
+  UX mockup for docs/ux/0004-validation-warnings.md. Static, no build, no network.
+    ?frame=list|sheet|paste|admin   which screen
+    &theme=light|dark               the app's :root / .dark tokens (app/globals.css)
+  Rendered at 375px by render.mjs next to this file. Names are pseudonyms.
+
+  Two warning levels, never mixed up:
+    .need  filled amber, semibold   "Needs sizes"   blocks Order Size Confirmed (unchanged)
+    .dup   amber outline, regular   "Same number…"  never blocks anything (new)
+-->
+<style>
+  :root {
+    --background:#ffffff; --foreground:#0a0a0a; --card:#ffffff; --muted:#f5f5f5;
+    --muted-fg:#737373; --border:#e5e5e5; --primary:#171717; --teal-label:#0f766e; --count:#0f766e;
+    --amber-bg:#fef3c7; --amber-fg:#92400e; --amber-border:#fcd34d; --amber-panel:#fffbeb; --amber-text:#78350f;
+    --btn:#0d9488; --overlay:rgba(0,0,0,.35);
+  }
+  .dark {
+    --background:#0a0a0a; --foreground:#fafafa; --card:#171717; --muted:#262626;
+    --muted-fg:#a1a1a1; --border:rgba(255,255,255,.10); --primary:#00bba7; --teal-label:#5eead4; --count:#5eead4;
+    --amber-bg:rgba(245,158,11,.20); --amber-fg:#fde68a; --amber-border:rgba(245,158,11,.40); --amber-panel:rgba(245,158,11,.10); --amber-text:#fef3c7;
+    --overlay:rgba(0,0,0,.6);
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--background); color:var(--foreground); }
+  body { font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:14px; line-height:1.43; }
+  .tag { padding:6px 16px; font:600 12px/1.4 ui-sans-serif, system-ui, sans-serif; letter-spacing:.06em; text-transform:uppercase; background:#0f766e; color:#fff; }
+  .main { padding:16px; }
+  .card { border:1px solid var(--border); border-radius:14px; background:var(--card); overflow:hidden; }
+  .card-pad { padding:20px 16px 16px; }
+  .card h2 { margin:0; font-size:18px; font-weight:600; }
+  .sub { margin:6px 0 0; color:var(--muted-fg); font-size:14px; }
+  .group { border-top:1px solid var(--border); }
+  .ghead { display:flex; gap:12px; align-items:center; padding:16px 16px 8px; }
+  .thumb { width:40px; height:40px; border-radius:8px; background:linear-gradient(135deg,#0f766e,#111827); flex:none; }
+  .gtitle { font-weight:600; }
+  .gline { font-size:12px; color:var(--muted-fg); }
+  .gline .dupc { color:var(--amber-fg); font-weight:500; }
+  .breakdown { display:flex; flex-wrap:wrap; gap:4px; padding:0 16px 12px; margin:0; list-style:none; }
+  .rows { list-style:none; margin:0; padding:0; }
+  .row { display:flex; align-items:center; gap:8px; min-height:56px; padding:8px 6px 8px 16px; border-top:1px solid var(--border); }
+  .row .body { flex:1; min-width:0; }
+  .row .name { font-size:14px; font-weight:500; }
+  /* PlayerRow's number span: font-normal text-muted-foreground. Order list and
+     paste preview share it (JCC, Gate 1 review 2026-12-07). */
+  .num { color:var(--muted-fg); font-weight:400; }
+  .chips { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:4px; font-size:12px; font-variant-numeric:tabular-nums; }
+  .chip { display:inline-flex; align-items:baseline; border-radius:999px; background:var(--muted); padding:2px 8px; }
+  .sz { font-weight:600; } .qty { font-weight:400; color:var(--count); margin-left:1px; }
+  .need { border-radius:999px; padding:2px 8px; font-weight:600; background:var(--amber-bg); color:var(--amber-fg); }
+  .dup  { border-radius:999px; padding:1px 7px; font-weight:500; border:1px solid var(--amber-border); color:var(--amber-fg); background:transparent; }
+  .total-j { margin-left:2px; color:var(--muted-fg); }
+  .more { width:40px; height:40px; display:inline-flex; align-items:center; justify-content:center; color:var(--muted-fg); font-size:18px; flex:none; }
+  .gactions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 16px; border-top:1px solid var(--border); }
+  .btn-p { height:40px; display:inline-flex; align-items:center; padding:0 14px; border-radius:8px; background:var(--btn); color:#fff; font-weight:600; }
+  .btn-g { height:40px; display:inline-flex; align-items:center; padding:0 12px; border-radius:8px; font-weight:500; }
+  .footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 16px; padding:12px 16px; border-top:1px solid var(--border); background:color-mix(in srgb, var(--muted) 50%, var(--card)); }
+  .footer b { font-weight:600; } .footer .needs { font-weight:500; color:var(--amber-fg); }
+  .foot-sizes { display:flex; gap:4px 12px; flex-wrap:wrap; }
+
+  /* sheet */
+  .backdrop { position:relative; min-height:812px; background:var(--overlay); padding-top:64px; }
+  .sheet { background:var(--background); border-radius:16px 16px 0 0; display:flex; flex-direction:column; min-height:748px; }
+  .sh-head { position:relative; padding:16px 56px 12px 16px; border-bottom:1px solid var(--border); }
+  .sh-head h3 { margin:0; font-size:18px; font-weight:600; }
+  .sh-head p { margin:4px 0 0; color:var(--muted-fg); font-size:14px; }
+  .x { position:absolute; top:12px; right:12px; width:40px; height:40px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .sh-body { flex:1; padding:16px; display:flex; flex-direction:column; gap:12px; }
+  .fields { display:grid; grid-template-columns:minmax(0,1fr) 6rem; gap:12px; }
+  label { display:block; font-size:14px; font-weight:500; margin-bottom:6px; }
+  .input { height:44px; border:1px solid var(--border); border-radius:8px; padding:0 12px; display:flex; align-items:center; font-size:16px; background:var(--card); }
+  .input.mono { font-family:ui-monospace, monospace; font-size:13px; height:auto; padding:8px 12px; white-space:pre; line-height:1.55; }
+  .help { font-size:12px; color:var(--muted-fg); margin:6px 0 0; }
+  .hint { font-size:13px; color:var(--amber-fg); margin:0; padding:8px 12px; border:1px solid var(--amber-border); border-radius:8px; }
+  .sizes { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .counter { height:44px; border:1px solid var(--border); border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:600; }
+  .counter.on { border-color:var(--btn); color:var(--btn); }
+  .sh-foot { display:flex; justify-content:flex-end; gap:8px; padding:12px 16px 16px; border-top:1px solid var(--border); }
+  .btn-l { height:44px; display:inline-flex; align-items:center; padding:0 14px; border-radius:8px; font-weight:600; }
+  .countline { font-size:14px; font-weight:500; margin:0; }
+  .banner { margin:0; border:1px solid var(--amber-border); background:var(--amber-panel); color:var(--amber-text); border-radius:8px; padding:12px 16px; font-size:14px; }
+  .prev { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+  .prev li { border:1px solid var(--border); border-radius:8px; padding:8px 12px; background:var(--background); }
+  .prev li.skip { border-style:dashed; background:var(--muted); color:var(--muted-fg); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .prev .pn { font-weight:500; }
+  .prev .note { margin:4px 0 0; font-size:12px; color:var(--muted-fg); }
+  .prev .note q { color:var(--foreground); font-weight:500; quotes:"\201C" "\201D"; }
+  .skipbadge { font-size:12px; background:var(--card); border-radius:6px; padding:1px 6px; }
+
+  /* admin */
+  .badge { display:inline-flex; align-items:center; gap:4px; height:22px; padding:0 8px; border-radius:999px; font-size:12px; font-weight:500; }
+  .lockb { background:var(--amber-bg); color:var(--amber-fg); }
+  .lockline { display:flex; flex-wrap:wrap; gap:8px; align-items:center; color:var(--muted-fg); font-size:13px; margin:0 0 12px; }
+  .stages { list-style:none; margin:12px 0 0; padding:0; }
+  .stages li { display:flex; justify-content:space-between; align-items:center; padding:8px 4px; border-top:1px solid var(--border); font-size:14px; }
+  .box { width:16px; height:16px; border:1px solid var(--muted-fg); border-radius:4px; display:inline-block; margin-right:8px; vertical-align:-3px; }
+  .box.on { background:var(--primary); border-color:var(--primary); }
+  .when { font-size:12px; color:var(--muted-fg); }
+  .toast { position:absolute; left:16px; right:16px; bottom:16px; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px 14px; box-shadow:0 6px 20px rgba(0,0,0,.15); font-size:14px; }
+</style>
+</head>
+<body>
+<div id="tag" class="tag"></div>
+<div id="app"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const FRAME = q.get("frame") || "list";
+if (q.get("theme") === "dark") document.documentElement.classList.add("dark");
+
+const chip = (s, n) => `<span class="chip"><span class="sz">${s}</span><span class="qty">×${n}</span></span>`;
+// The rule (§5.2): same number text on the same design, trimmed. "1" and "01"
+// are different prints, so Carver #1 and Dhillon #01 get no marker.
+function dupText(p, all) {
+  if (!p.number) return "";
+  const others = all.filter((o) => o !== p && o.number === p.number).map((o) => o.name);
+  if (others.length === 0) return "";
+  const who = others.length <= 2 ? others.join(" and ") : `${others.length} others`;
+  return `<span class="dup">Same number as ${who}</span>`;
+}
+function row(p, all) {
+  const sizes = p.sizes.length === 0 ? `<span class="need">Needs sizes</span>` : p.sizes.map(([s, n]) => chip(s, n)).join("");
+  const n = p.sizes.reduce((a, [, k]) => a + k, 0);
+  return `<li class="row"><div class="body">
+      <div class="name">${p.name}<span class="num">&nbsp;#${p.number}</span></div>
+      <div class="chips">${sizes}${n > 1 ? `<span class="total-j">${n} jerseys</span>` : ""}${dupText(p, all)}</div>
+    </div><span class="more">⋯</span></li>`;
+}
+function groupLine(all) {
+  const players = all.length;
+  const jerseys = all.reduce((a, p) => a + p.sizes.reduce((b, [, k]) => b + k, 0), 0);
+  const needs = all.filter((p) => p.sizes.length === 0).length;
+  const counts = {};
+  for (const p of all) if (p.number) counts[p.number] = (counts[p.number] || 0) + 1;
+  const shared = Object.entries(counts).filter(([, k]) => k > 1);
+  const dup = shared.length === 0 ? "" : shared.length === 1 ? `#${shared[0][0]} on ${shared[0][1]} players` : `${shared.length} shared numbers`;
+  const parts = [`${players} players`, `${jerseys} jerseys`];
+  if (needs) parts.push(`${needs} need sizes`);
+  return parts.join(" · ") + (dup ? ` · <span class="dupc">${dup}</span>` : "");
+}
+function list(all, { editable = true } = {}) {
+  const totals = {};
+  for (const p of all) for (const [s, n] of p.sizes) totals[s] = (totals[s] || 0) + n;
+  const order = ["XS","S","M","L","XL","2XL","3XL","4XL"].filter((s) => totals[s]);
+  const jerseys = order.reduce((a, s) => a + totals[s], 0);
+  const needs = all.filter((p) => p.sizes.length === 0).length;
+  return `<section class="card">
+    <div class="card-pad"><h2>Order list</h2><p class="sub">Everything we'll make for this order. Add players yourself, or share the order form and let them add their own.</p></div>
+    <div class="group">
+      <div class="ghead"><div class="thumb"></div><div><div class="gtitle">Light</div><div class="gline">${groupLine(all)}</div></div></div>
+      <ul class="breakdown">${order.map((s) => chip(s, totals[s])).join("")}</ul>
+      <ul class="rows">${all.map((p) => row(p, all)).join("")}</ul>
+      <div class="gactions">${editable ? `<span class="btn-p">+ Add player</span><span class="btn-g">Paste a list</span>` : `<span class="btn-p">+ Add player</span><span class="btn-g">Paste a list</span>`}<span class="btn-g">Download CSV ▾</span></div>
+    </div>
+    <div class="footer"><div class="foot-sizes"><b>${jerseys} jerseys</b>${order.map((s) => `<span><span class="sz">${s}</span><span class="qty">×${totals[s]}</span></span>`).join("")}</div>${needs ? `<span class="needs">${needs} players need sizes</span>` : ""}</div>
+  </section>`;
+}
+
+const PLAYERS = [
+  { name: "Abbott", number: "8", sizes: [["M",1]] },
+  { name: "Brennan", number: "8", sizes: [["L",1]] },
+  { name: "Carver", number: "1", sizes: [["XL",1]] },
+  { name: "Dhillon", number: "01", sizes: [] },
+  { name: "Evans", number: "23", sizes: [] },
+  { name: "Fraser", number: "43", sizes: [["M",2]] },
+  { name: "Gill", number: "21", sizes: [] },
+];
+
+const app = document.getElementById("app");
+const tag = document.getElementById("tag");
+
+if (FRAME === "list") {
+  tag.textContent = "1 · Captain: order list, 375px";
+  app.innerHTML = `<div class="main">${list(PLAYERS)}</div>`;
+}
+
+if (FRAME === "sheet") {
+  tag.textContent = "2 · Captain: add a player, number already taken";
+  app.innerHTML = `<div class="backdrop"><div class="sheet">
+    <div class="sh-head"><h3>Add a player</h3><p>Light</p><span class="x">✕</span></div>
+    <div class="sh-body">
+      <div>
+        <div class="fields">
+          <div><label>Name on jersey</label><div class="input">Brennan</div></div>
+          <div><label>Number</label><div class="input">8</div></div>
+        </div>
+        <p class="help">Leave anything blank you don't want printed.</p>
+      </div>
+      <p class="hint" role="note">Abbott already has #8. You can still save, and both jerseys will say 8.</p>
+      <div>
+        <label>Sizes</label>
+        <p class="help" style="margin:0 0 8px">Tap a size once for each jersey. Not sure yet? Skip it and we'll mark it "needs sizes".</p>
+        <div class="sizes">${["XS","S","M","L","XL","2XL","3XL","4XL"].map((s) => `<span class="counter${s === "L" ? " on" : ""}">${s}${s === "L" ? " ×1" : ""}</span>`).join("")}</div>
+      </div>
+    </div>
+    <div class="sh-foot"><span class="btn-l">Add another</span><span class="btn-l" style="background:var(--btn);color:#fff">Add Brennan #8 · 1 jersey</span></div>
+  </div></div>`;
+}
+
+if (FRAME === "paste") {
+  tag.textContent = "3 · Captain: paste preview (both warnings)";
+  const pasted = "Name,Number,Size\nAbbott,8,M\nBrennan,8,L\nCarver,1,XL\nDhillon,01,youth L\nEvans,23,2T\nFraser,43,M,2\nGill,21,";
+  const item = (name, num, chips, note = "") =>
+    `<li><div class="pn">${name}<span class="num">&nbsp;#${num}</span></div><div class="chips">${chips}</div>${note}</li>`;
+  const sizeNote = (row, typed) => `<p class="note">Row ${row}: <q>${typed}</q> isn't on our size list, so this row adds no jersey.</p>`;
+  app.innerHTML = `<div class="backdrop" style="padding-top:24px"><div class="sheet" style="min-height:788px">
+    <div class="sh-head"><h3>Paste a list</h3><p>Light. Paste name, number and size straight from Excel or Google Sheets. One row per jersey, or add a "how many" column after the size. Nothing is added until you confirm.</p><span class="x">✕</span></div>
+    <div class="sh-body">
+      <div class="input mono">${pasted}</div>
+      <p class="banner" role="note">"youth L" and "2T" aren't on our size list. We have XS, S, M, L, XL, 2XL, 3XL and 4XL. Fix them in the box above, or add these players now and pick their sizes later.</p>
+      <p class="countline">7 new players · 5 jerseys · 3 need sizes · 1 skipped</p>
+      <ul class="prev">
+        <li class="skip"><span>Name,Number,Size</span><span class="skipbadge">Looks like column headings. Skipped.</span></li>
+        ${item("Abbott", "8", chip("M",1) + `<span class="dup">Same number as Brennan</span>`)}
+        ${item("Brennan", "8", chip("L",1) + `<span class="dup">Same number as Abbott</span>`)}
+        ${item("Carver", "1", chip("XL",1))}
+        ${item("Dhillon", "01", `<span class="need">Needs sizes</span>`, sizeNote(5, "youth L"))}
+        ${item("Evans", "23", `<span class="need">Needs sizes</span>`, sizeNote(6, "2T"))}
+        ${item("Fraser", "43", chip("M",2))}
+        ${item("Gill", "21", `<span class="need">Needs sizes</span>`)}
+      </ul>
+    </div>
+    <div class="sh-foot"><span class="btn-l">Cancel</span><span class="btn-l" style="background:var(--btn);color:#fff">Add to Light</span></div>
+  </div></div>`;
+}
+
+if (FRAME === "admin") {
+  tag.textContent = "4 · JCC: sizes sorted, #8 still shared, confirm works";
+  const fixed = PLAYERS.map((p) => p.sizes.length ? p : { ...p, sizes: [[p.name === "Dhillon" ? "S" : p.name === "Evans" ? "M" : "L", 1]] });
+  app.innerHTML = `<div class="main" style="position:relative;min-height:812px">
+    <p class="lockline"><span class="badge lockb">🔒 Locked for production</span><span>Order size confirmed. The captain can't change the list; you still can.</span></p>
+    ${list(fixed)}
+    <section class="card" style="margin-top:16px"><div class="card-pad"><h2>Internal stages</h2>
+      <ul class="stages">
+        <li><span><span class="box on"></span>Invoice Sent</span><span class="when">Nov 3</span></li>
+        <li><span><span class="box on"></span>Order Size Confirmed</span><span class="when">Nov 3, 9:41 PM</span></li>
+        <li><span><span class="box"></span>Sent to supplier</span><span class="when">Pending</span></li>
+      </ul></div></section>
+  </div>`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+--- a/skills/sidestep-sdet/SKILL.md
++++ b/skills/sidestep-sdet/SKILL.md
+@@ -26,7 +26,7 @@
+ 
+ | Layer | Where | Run | Holds |
+ |---|---|---|---|
+-| E2E | `e2e/*.spec.ts` (Playwright) | `npm run e2e` | 1–3 customer workflows per issue; every test auto-fails on browser console/page errors; call `expectNoHorizontalScroll(page)` at 375px |
++| E2E | `e2e/*.spec.ts` (Playwright) | targeted `npx playwright test <files> --project=desktop`; `npm run e2e:full` once per tree (receipt) | 1–3 customer workflows per issue; every test auto-fails on browser console/page errors; call `expectNoHorizontalScroll(page)` at 375px |
+ | `.ts` | `convex/*.test.ts`, `lib/*.test.ts` | `npm test` | logic, auth/ownership, data invariants: happy path, unauthorised, one key unhappy path |
+ | `.tsx` render | anywhere `*.test.tsx` | `npm run test:frozen` | **Frozen.** Excluded from `npm test`. Don't write, update or fix them; rot is accepted |
+ 
+@@ -72,17 +72,40 @@
+    They should fail for the right reason (feature missing). Name the accessible
+    names (button/link/radio labels) the build must use in the handoff.
+ 3. Test behaviour, not implementation.
+-4. Run `npm test` and `npm run e2e` and confirm the failures are the expected
+-   ones. Commit (`test: acceptance tests for F-xx`).
+-5. Complete, with `branch`, `commits`, the test file list, a criterion → test
++4. **Breaks on purpose.** If the issue's `## Notes` lists specs or fixtures
++   under `Breaks on purpose`, update them on this branch now, to the new
++   rule, so the dev's first full run doesn't find them one by one. Updating a
++   test to a rule JCC approved is not weakening it; say which ones you
++   changed in the handoff.
++5. Run only the new and updated tests: `npx vitest run <new .ts files>` and
++   `npx playwright test <specs> --project=desktop`. Confirm the failures are
++   the expected ones. No verify and no full suite here: the tests are red by
++   design and the build changes the tree. Name the new spec
++   `e2e/<ticket>.accept.spec.ts`. Commit (`test: acceptance tests for F-xx`).
++6. Complete, with `branch`, `commits`, the test file list, a criterion → test
+    mapping and `cost_usd` in the metadata.
+ 
+ ## Card 2: review (the card lands in the review column after `ss-dev` requests it)
+ 
+ Follow the `sdlc-review` skill's lifecycle, plus these checks:
+ 
+-1. On the build branch, run `npm run verify` and `npm run e2e` yourself. Don't
+-   trust the handoff.
++1. On the build branch, run `npm run verify` yourself (it's under a minute).
++   `git status --short` must print nothing; if it doesn't, request changes
++   (a green covers untracked files the branch won't carry).
++   For E2E, run `npm run test:status` (until it exists: `npm run e2e:check`):
++   - **e2e green for this tree:** the dev's full run was on this exact tree.
++     Read its log instead of
++     rerunning. Then run the acceptance spec and every spec the diff touches
++     yourself, desktop project:
++     `npx playwright test $(git diff --name-only main...HEAD -- e2e/ | grep spec.ts) --project=desktop`.
++     For each `flake:` in that green, run the test 5 more times:
++     `npx playwright test <file>:<line> --project=<project> --repeat-each=5`.
++     Any failure is a real failure, not a flake.
++   - **no green** (different tree, or no receipt): run `npm run e2e:full`
++     yourself. It writes a new receipt for this tree.
++   - **Red:** `--last-failed` once, never the whole suite. Pass on rerun =
++     flake: name it in the verdict. A flake alone doesn't fail the build. A
++     test that fails twice is a real failure.
+ 2. Check your acceptance tests are unchanged:
+    `git diff <your-test-commit>..HEAD -- <test files>` must be empty.
+ 3. Read the diff against the issue. Anything missing? Anything beyond scope? Any
+@@ -96,9 +119,38 @@
+    - **Fail:** `kanban_request_changes(reason=…)`. Give numbered, concrete
+      items, each one "where / what's wrong / expected".
+ 
++## Card 3: `[NNNN] Post-merge check`
++
++The land card ran or cited a green full run on this tree. Don't rerun it:
++`npm run test:status` on main must say e2e green (until it exists:
++`npm run e2e:check` must say match). Check the push landed:
++`git fetch origin && git merge-base --is-ancestor <landed commit> origin/main`
++exits 0. Then **fold or retire** the ticket's
++`e2e/<ticket>.accept.spec.ts`, one verdict per test. The default is retire:
++- **fold**: it walks a core workflow further than the workflow spec does. Add
++  its new assertions to that workflow test (one sentence of reason).
++- **retire to `.ts`**: it checks a rule. Name or write the `.ts` test.
++- **retire to screenshots**: it checks copy or layout.
++Delete the accept file in the same `test:` commit on local `main` (the next
++land pushes it). Run the edited workflow specs and `npx vitest related` on
++what you touched; the next land's full run covers the rest. A workflow spec
++past ~5 tests, or `@core` past 4 min: tell the PM.
++
+ ## Rules
+ 
+ - **Don't write feature code**, not even a one-line fix. Send it back.
+-- **A flaky test is a bug.** Fix it or file an issue. Never skip it.
++- **A flaky test is a bug.** Fix it or file an issue. Never skip it, and never
++  add `retries`. Until `test:status` exists, every pass-on-rerun also goes on
++  the one `[process] E2E flake log` card (t_678ad8f6: spec:line, project,
++  log path), so the flake rate stays visible.
++- **You own test content and tiers:** spec files, `@core` / `@pinned-375`
++  tags, fold/retire. Harness and config code goes through an ss-dev
++  infrastructure card that you review.
++- **A test whose every page runs at 375px whatever the project** (the file
++  has `test.use({ viewport: { width: 375, … } })`, and any context the test
++  opens itself is also 375) gets `{ tag: "@pinned-375" }`. The mobile project
++  skips that tag, because the desktop project already runs it at 375. If any
++  step runs at the project's size (a captain setup page, a
++  `setViewportSize` back to 1280), it is not pinned: leave it untagged.
+ - **Evidence over opinion.** Every failure item points at a file:line, a test
+   name or a screenshot.

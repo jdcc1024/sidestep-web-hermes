@@ -41,6 +41,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# eslint --cache (TS-02)
+.eslintcache
+
 # autonomous loop artifacts (local-only; humans review these, git doesn't track them)
 .verify-receipt.json
 .e2e-receipt.json

@@ -1,0 +1,25 @@
+--- a/skills/sidestep-website-dev/SKILL.md
++++ b/skills/sidestep-website-dev/SKILL.md
+@@ -76,13 +76,17 @@
+    `num_turns`, `total_cost_usd`, `result`), read stderr, then check:
+    `git log --oneline main..HEAD`, `git status --short` (stray temp files),
+    `git diff --stat main..HEAD`, `git diff --name-status main..HEAD | grep ^D`
+-   (nothing deleted outside scope), the brief's own grep, and `npm run verify`.
++   (nothing deleted outside scope), the brief's own grep, and
++   `npm run test:status` (Claude's verify counts if it says green for this
++   tree; until it exists, run `npm run verify` yourself once).
+    Read Claude's `NEEDS DECISION` section and surface it to JCC.
+ 5. **Fix small gaps yourself, then commit** (e.g. syncing `.claude/` files —
+-   see pitfalls). Re-run `npm run verify` after any change: the receipt is
+-   invalidated by every file change.
+-6. **Merge.** Pilot rule: fast-forward to `main` and push
+-   (`git switch main && git merge --ff-only <branch> && git push origin main`).
++   see pitfalls). Re-run `npm run verify` once after your last change: the
++   receipt is invalidated by every file change, but not by a commit.
++6. **Merge** only on a `Land on main + push` card, after JCC approves at
++   Gate 2, and only by `sidestep-dev`'s land steps: fast-forward to `main`,
++   `test:status`, rerun only what has no green, push, then check
++   `origin/main` matches. Never merge and push in one command.
+    Worktrees + real PRs come later — ask before changing this.
+ 7. **Report** to JCC: what changed, what's verified (with numbers), gaps you
+    fixed, cost, open decisions.

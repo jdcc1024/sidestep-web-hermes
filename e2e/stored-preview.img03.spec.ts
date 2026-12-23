@@ -57,14 +57,15 @@ async function waitForPreview(tile: ReturnType<Page["getByTestId"]>, original: s
     )
     .not.toBe(original);
   await expect
-    .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
+    .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth), { timeout: PREVIEW_WAIT_MS })
     .toBeGreaterThan(0);
 }
 
-test("a captain uploads a print-size PNG: the tile and the dashboard chip show it from the stored preview, under 1 MB, never the original", async ({
+test("a captain uploads a print-size PNG: the tile and the dashboard chip show it from the stored preview, under 1 MB, never the original", { tag: "@pinned-375" }, async ({
   page,
   tag,
 }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
   test.setTimeout(180_000);
   const order = seedOrder(tag);
   const images: Response[] = [];
@@ -107,11 +108,12 @@ test("a captain uploads a print-size PNG: the tile and the dashboard chip show i
   expect(total, "image bytes across dashboard + design page").toBeLessThan(1024 * 1024);
 });
 
-test("375px: a player opening the order form sees the picture, and neither the page nor its image URLs contain the original's storage URL", async ({
+test("375px: a player opening the order form sees the picture, and neither the page nor its image URLs contain the original's storage URL", { tag: "@pinned-375" }, async ({
   page,
   browser,
   tag,
 }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
   test.setTimeout(180_000);
   const order = seedOrder(tag);
   const { original, tile } = await uploadBigPng(page, order.designId);

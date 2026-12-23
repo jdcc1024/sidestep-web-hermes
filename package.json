@@ -6,7 +6,7 @@
     "dev": "next dev -p 8080",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint --cache",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -16,6 +16,8 @@
     "e2e:full": "node scripts/e2e.mjs full",
     "e2e:check": "node scripts/e2e.mjs check",
     "e2e:smoke": "playwright test --grep @smoke",
+    "test:status": "node scripts/test-status.mjs",
+    "convex:push": "node scripts/convex-push.mjs",
     "test:frozen": "vitest run --config vitest.frozen.config.ts"
   },
   "dependencies": {

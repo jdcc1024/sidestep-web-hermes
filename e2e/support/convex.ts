@@ -1,42 +1,99 @@
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
+import path from "node:path";
+import { promisify } from "node:util";
 import zlib from "node:zlib";
 
-// Thin wrapper over `npx convex run` for the internal E2E helpers in
+// Thin wrapper over `convex run` for the internal E2E helpers in
 // convex/_e2e.ts. Runs against the deployment in .env.local (dev only).
 
-// `npx convex run` makes one HTTPS call to the dev deployment. A dropped
+// The local CLI binary, not `npx convex`: the npx wrapper costs ~0.33 s a call
+// (TS-03 P4a). Playwright's cwd is the repo root.
+const CONVEX_BIN = path.resolve("node_modules/.bin/convex");
+
+const execFileAsync = promisify(execFile);
+
+// `convex run` makes one HTTPS call to the dev deployment. A dropped
 // connection ("TypeError: fetch failed") fails the CLI before the function
 // runs, which killed a test in seedOrder (order-form-player, 1 in 44 runs).
 // Retry only that transport failure, never a Convex function error. Every
 // row carries the test's tag, so a retry that did land twice is still swept.
 const TRANSIENT = /fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket hang up/;
 
-function execConvexRun(fn: string, args: Record<string, unknown>): string {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return execFileSync("npx", ["convex", "run", fn, JSON.stringify(args)], {
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "pipe"],
-      });
-    } catch (e) {
-      const text = `${(e as Error).message}\n${(e as { stderr?: string }).stderr ?? ""}`;
-      if (attempt >= 3 || !TRANSIENT.test(text)) throw e;
-    }
-  }
-}
+const MAX_ATTEMPTS = 3;
 
-function run<T>(fn: string, args: Record<string, unknown>): T {
+const isTransient = (e: unknown) =>
+  TRANSIENT.test(
+    `${(e as Error).message}\n${(e as { stderr?: string }).stderr ?? ""}`,
+  );
+
+// Security invariant: the only thing stopping E2E seeding and cleanup from
+// writing to or deleting rows on another deployment. Both the sync and async
+// paths call this before spawning anything.
+function assertDevDeployment() {
   if (!/^dev:/.test(process.env.CONVEX_DEPLOYMENT ?? "")) {
     throw new Error(
       "E2E refuses to run: CONVEX_DEPLOYMENT is not a dev deployment.",
     );
   }
-  const out = execConvexRun(fn, args);
+}
+
+const runArgs = (fn: string, args: Record<string, unknown>) => [
+  "run",
+  fn,
+  JSON.stringify(args),
+];
+
+function parseRunOutput<T>(out: string): T {
   // JSON starts at the first `{`, `[` or `"` (a string, e.g. findFixture's id).
   const start = out.search(/[[{"]/);
   // A function that returns null prints no JSON value.
   return (start < 0 ? null : JSON.parse(out.slice(start))) as T;
+}
+
+function execConvexRun(fn: string, args: Record<string, unknown>): string {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return execFileSync(CONVEX_BIN, runArgs(fn, args), {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    } catch (e) {
+      if (attempt >= MAX_ATTEMPTS || !isTransient(e)) throw e;
+    }
+  }
+}
+
+async function execConvexRunAsync(
+  fn: string,
+  args: Record<string, unknown>,
+): Promise<string> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const pending = execFileAsync(CONVEX_BIN, runArgs(fn, args), {
+        encoding: "utf8",
+      });
+      // Match the sync path's ignored stdin: the CLI never waits on input.
+      pending.child.stdin?.end();
+      const { stdout } = await pending;
+      return stdout;
+    } catch (e) {
+      if (attempt >= MAX_ATTEMPTS || !isTransient(e)) throw e;
+    }
+  }
+}
+
+function run<T>(fn: string, args: Record<string, unknown>): T {
+  assertDevDeployment();
+  return parseRunOutput<T>(execConvexRun(fn, args));
+}
+
+async function runAsync<T>(
+  fn: string,
+  args: Record<string, unknown>,
+): Promise<T> {
+  assertDevDeployment();
+  return parseRunOutput<T>(await execConvexRunAsync(fn, args));
 }
 
 /**
@@ -113,6 +170,16 @@ const accounts = (): As[] =>
 export const cleanup = (tag: string) => {
   for (const as of accounts())
     run("_e2e:cleanup", {
+      email: email(as),
+      tag,
+      keepSha256: [bigPngSha256()],
+    });
+};
+
+/** `cleanup` without blocking the event loop: the per-test fixture's path (TS-03 P4b). */
+export const cleanupAsync = async (tag: string) => {
+  for (const as of accounts())
+    await runAsync("_e2e:cleanup", {
       email: email(as),
       tag,
       keepSha256: [bigPngSha256()],

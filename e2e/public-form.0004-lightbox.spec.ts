@@ -96,10 +96,14 @@ async function expectPictureShown(page: Page) {
 // Next's dev error overlay: <nextjs-portal> is always mounted, but its error
 // dialog (data-nextjs-dialog-content / -error-overlay-nav) exists only when
 // there is an error to show. Checked non-vacuous with a thrown rejection.
+// Next also pre-renders a hidden dialog for its "vulnerability insight" badge,
+// with no error in it, so skip one that holds only that insight. A real error
+// replaces the insight (checked: 0 matches clean, 2 after an uncaught error).
+const NOT_INSIGHT_ONLY = ":not(:has([data-nextjs-vulnerability-insight]))";
 async function expectNoNextErrorOverlay(page: Page) {
   await expect(
     page.locator(
-      "[data-nextjs-dialog-content], [data-nextjs-error-overlay-nav]",
+      `[data-nextjs-dialog-content]${NOT_INSIGHT_ONLY}, [data-nextjs-dialog-overlay]${NOT_INSIGHT_ONLY} [data-nextjs-error-overlay-nav]`,
     ),
   ).toHaveCount(0);
 }

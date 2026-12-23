@@ -1,0 +1,155 @@
+path,layer,cases,subject,protects,ticket_named
+app/admin/customers/page.test.tsx,tsx-frozen,4,route /admin/customers page,ui-wiring,n
+app/admin/designs/[id]/page.test.tsx,tsx-frozen,6,route /admin/designs/[id] page,ui-wiring,n
+app/admin/leads/page.test.tsx,tsx-frozen,4,route /admin/leads page,ui-wiring,n
+app/page.test.ts,other,3,home page Reveal wrapping (source scan),ticket-regression,n
+app/portal/designs/[id]/page.test.tsx,tsx-frozen,9,route /portal/designs/[id] page,ui-wiring,n
+app/portal/designs/page.test.tsx,tsx-frozen,7,route /portal/designs page,ui-wiring,n
+app/portal/orders/[id]/edit/page.test.tsx,tsx-frozen,4,route /portal/orders/[id]/edit page,ui-wiring,n
+components/admin/CopyInviteLinkButton.test.tsx,tsx-frozen,2,CopyInviteLinkButton component,ui-wiring,n
+components/admin/ExportOrderButton.test.tsx,tsx-frozen,5,ExportOrderButton component,ui-wiring,n
+components/admin/OrderStageChecklist.test.tsx,tsx-frozen,3,OrderStageChecklist component,ui-wiring,n
+components/design/DesignAssetPool.test.tsx,tsx-frozen,14,DesignAssetPool component,ui-wiring,n
+components/design/DesignBlockEditor.test.tsx,tsx-frozen,45,DesignBlockEditor component,ui-wiring,n
+components/design/DesignBlocks.test.tsx,tsx-frozen,13,DesignBlocks component,ui-wiring,n
+components/design/DesignSpecPicker.test.tsx,tsx-frozen,8,DesignSpecPicker component,ui-wiring,n
+components/design/DesignThumbnail.test.tsx,tsx-frozen,7,DesignThumbnail component,ui-wiring,n
+components/design/ImageLightbox.test.tsx,tsx-frozen,4,ImageLightbox component,ui-wiring,n
+components/image/StoredImage.test.tsx,tsx-frozen,4,StoredImage component,ui-wiring,n
+components/InlineEditField.test.tsx,tsx-frozen,9,InlineEditField component,ui-wiring,n
+components/intake/IntakeForm.test.tsx,tsx-frozen,6,IntakeForm component,ui-wiring,n
+components/layout/MarketingNav.test.tsx,tsx-frozen,1,MarketingNav component,ui-wiring,n
+components/layout/PortalShell.test.tsx,tsx-frozen,9,PortalShell component,ui-wiring,n
+components/layout/UserSync.test.tsx,tsx-frozen,9,UserSync component,ui-wiring,n
+components/marketing/FaqAccordion.test.tsx,tsx-frozen,20,FaqAccordion component,ui-wiring,n
+components/marketing/FaqSection.content.test.tsx,tsx-frozen,5,FaqSection.content component,ui-wiring,n
+components/marketing/FaqSection.test.tsx,tsx-frozen,11,FaqSection component,ui-wiring,n
+components/marketing/HeroSection.test.tsx,tsx-frozen,4,HeroSection component,ui-wiring,n
+components/marketing/PricingSection.test.tsx,tsx-frozen,11,PricingSection component,ui-wiring,n
+components/marketing/ProcessSection.test.tsx,tsx-frozen,5,ProcessSection component,ui-wiring,n
+components/motion/Reveal.test.tsx,tsx-frozen,5,Reveal component,ui-wiring,n
+components/motion/Stagger.test.tsx,tsx-frozen,6,Stagger component,ui-wiring,n
+components/portal/DesignForm.test.tsx,tsx-frozen,6,DesignForm component,ui-wiring,n
+components/portal/DesignRemoval.test.tsx,tsx-frozen,16,DesignRemoval component,ui-wiring,n
+components/portal/OrderDetailsForm.test.tsx,tsx-frozen,10,OrderDetailsForm component,ui-wiring,n
+components/portal/OrderFormSettings.test.tsx,tsx-frozen,6,OrderFormSettings component,ui-wiring,n
+components/portal/RosterExportButton.test.tsx,tsx-frozen,7,RosterExportButton component,ui-wiring,n
+components/portal/StartCollecting.test.tsx,tsx-frozen,8,StartCollecting component,ui-wiring,n
+components/run/PublicOrderForm.test.tsx,tsx-frozen,14,PublicOrderForm component,ui-wiring,n
+components/theme-toggle.test.tsx,tsx-frozen,5,theme-toggle component,ui-wiring,n
+content/faq.approved.test.ts,other,22,FAQ approved copy lock,business-rule,n
+content/faq.test.ts,other,10,FAQ content integrity,business-rule,n
+convex/admin.test.ts,convex-integration,47,"admin stages, export, reads",mixed,n
+convex/designs.b09.test.ts,convex-integration,6,remove file / set main (B-09),mixed,y
+convex/designs.originalUrl.img05.test.ts,convex-integration,11,original file URL access,auth-ownership,y
+convex/designs.removeAssetPreview.img03.test.ts,convex-integration,2,asset delete removes preview,mixed,y
+convex/designs.test.ts,convex-integration,82,"designs CRUD, assets, blocks",mixed,n
+convex/_devSeed.test.ts,convex-integration,12,snap fixture seeding,data-invariant,n
+convex/_e2e.img02.test.ts,convex-integration,2,E2E cleanup shared blobs,data-invariant,y
+convex/_e2e.keep.test.ts,convex-integration,2,E2E pinned blob keep,data-invariant,n
+convex/_e2e.test.ts,convex-integration,4,E2E seed + cleanup scope,data-invariant,n
+convex/imagePreviews.img03.test.ts,convex-integration,6,preview generation per type,business-rule,y
+convex/imagePreviews.previewOnly.test.ts,convex-integration,6,preview scheduling + display,business-rule,n
+convex/imagePreviews.test.ts,convex-integration,11,preview attach + blob hygiene,data-invariant,n
+convex/intakes.test.ts,convex-integration,13,intake submit + admin list,mixed,n
+convex/_migrations.r201.test.ts,convex-integration,10,roster entries backfill migration,data-invariant,y
+convex/_migrations.r203.test.ts,convex-integration,7,flat fields retirement migration,data-invariant,y
+convex/orderEntries.l04.test.ts,convex-integration,4,design-removal query move,ticket-regression,y
+convex/orderForms.mainImage.test.ts,convex-integration,4,public form main image payload,data-invariant,n
+convex/orderForms.previewImage.img03.test.ts,convex-integration,2,public form never exposes original,data-invariant,y
+convex/orderForms.test.ts,convex-integration,29,order form create/settings/public,mixed,n
+convex/orderItems.test.ts,convex-integration,12,order items reads + lock rights,mixed,n
+convex/orderLock.l06.test.ts,convex-integration,20,order size confirmed lock,mixed,y
+convex/orderPlayers.r202.test.ts,convex-integration,16,player matching + confirm,business-rule,y
+convex/orders.test.ts,convex-integration,23,orders CRUD + ownership,mixed,n
+convex/originalAccess.test.ts,convex-integration,8,original file access check,auth-ownership,n
+convex/readers.r203.test.ts,convex-integration,8,my lines + export readers,mixed,y
+convex/retireLegacy.l06.test.ts,convex-integration,5,legacy table retirement,data-invariant,y
+convex/rosterEntries.copy.test.ts,convex-integration,4,copy players between designs,business-rule,n
+convex/rosterEntries.r201.test.ts,convex-integration,20,roster entries add/adjust/remove,mixed,y
+convex/rosterEntries.r304.test.ts,convex-integration,8,paste with ordered-by,business-rule,y
+convex/submitOrder.test.ts,convex-integration,26,public form submission,business-rule,n
+convex/_users.test.ts,convex-integration,4,user lookup helper,business-rule,n
+convex/users.test.ts,convex-integration,17,user sync + admin cache,auth-ownership,n
+e2e/admin-gate.b10.spec.ts,e2e,1,admin route 403,auth-ownership,y
+e2e/captain-image-presets.img01.spec.ts,e2e,2,captain image display,ui-wiring,y
+e2e/design-files.b09.spec.ts,e2e,3,missing original file tiles,ticket-regression,y
+e2e/home-carousel-image.u01.spec.ts,e2e,1,home carousel optimised image,ticket-regression,y
+e2e/image-egress.img02.spec.ts,e2e,1,blob dedupe across designs,data-invariant,y
+e2e/image-previews.0004.spec.ts,e2e,1,public form image byte budget,business-rule,y
+e2e/order-form-player.spec.ts,e2e,1,player submits via /run,ui-wiring,n
+e2e/order-form-sizes.r205.spec.ts,e2e,2,size card submission,ui-wiring,y
+e2e/order-form.spec.ts,e2e,1,captain creates order form,ui-wiring,n
+e2e/order-list-players.r202.spec.ts,e2e,3,captain player list edits,ui-wiring,y
+e2e/order-lock.spec.ts,e2e,2,locked list captain vs admin,mixed,n
+e2e/original-download.img05.spec.ts,e2e,2,original download owner + staff,auth-ownership,y
+e2e/paste-blank-cells.0004.spec.ts,e2e,2,roster paste blank cells,ui-wiring,y
+e2e/paste-grouped.r204.spec.ts,e2e,2,roster paste grouped,ui-wiring,y
+e2e/paste-not-columns.0004.spec.ts,e2e,2,roster paste not-columns notice,ui-wiring,y
+e2e/paste-ordered-by.0004.spec.ts,e2e,3,roster paste ordered-by,ui-wiring,y
+e2e/portal.smoke.spec.ts,e2e,1,portal smoke,ui-wiring,n
+e2e/preview-only.img04.spec.ts,e2e,2,SVG preview + placeholder,ui-wiring,y
+e2e/proxy-gate.u02.spec.ts,e2e,2,signed-out redirect + invite cookie,auth-ownership,y
+e2e/public-form.0004-lightbox.spec.ts,e2e,2,public form lightbox,ui-wiring,y
+e2e/public-form.0004.spec.ts,e2e,6,public form layout + picker,ui-wiring,y
+e2e/retire-flat-fields.r203.spec.ts,e2e,2,export + my jerseys after R-203,ticket-regression,y
+e2e/roster-entries-legacy.r201.spec.ts,e2e,1,legacy flat items after R-201,ticket-regression,y
+e2e/size-chips.0004.spec.ts,e2e,7,size chips + totals,ui-wiring,y
+e2e/stored-preview.img03.spec.ts,e2e,2,"stored preview, no original URL",data-invariant,y
+lib/adminFlag.test.ts,lib-unit,6,admin flag from Clerk metadata,auth-ownership,n
+lib/adminRecords.test.ts,lib-unit,15,admin record validation + new-user window,business-rule,n
+lib/clerkProfile.test.ts,lib-unit,10,Clerk profile mapping/fetch,business-rule,n
+lib/csv.test.ts,lib-unit,11,CSV encoding + formula neutralising,business-rule,n
+lib/designAsset.test.ts,lib-unit,22,design asset type + main-image pick,business-rule,n
+lib/designBlock.test.ts,lib-unit,90,design brief blocks,business-rule,n
+lib/designRemoval.test.ts,lib-unit,13,design-removal warning,business-rule,n
+lib/design.test.ts,lib-unit,45,design form validation,business-rule,n
+lib/e2eEgress.test.ts,lib-unit,8,E2E tooling: image egress log,business-rule,n
+lib/e2eProjects.test.ts,lib-unit,4,E2E tooling: @pinned-375 project split,business-rule,n
+lib/e2eReceipt.test.ts,lib-unit,18,E2E tooling: receipt + flake verdict,business-rule,n
+lib/faq.test.ts,lib-unit,12,FAQ markdown parser + publishability,business-rule,n
+lib/images.0004.test.ts,lib-unit,8,image optimiser rules,business-rule,y
+lib/images.img01.test.ts,lib-unit,3,image presets added by IMG-01,ticket-regression,y
+lib/images.lightbox.test.ts,lib-unit,4,lightbox image sizes,business-rule,n
+lib/intake.test.ts,lib-unit,68,intake form validation,business-rule,n
+lib/jerseyBreakdown.test.ts,lib-unit,3,jersey name/number label,business-rule,n
+lib/orderEntry/form.test.ts,lib-unit,10,size-count picker state,business-rule,n
+lib/orderEntry/publicForm.test.ts,lib-unit,14,public order form helpers + row state,mixed,n
+lib/orderEntry.r205.test.ts,lib-unit,3,size card to lines expansion,business-rule,y
+lib/orderEntry.test.ts,lib-unit,14,order entry validation,business-rule,n
+lib/orderExport.test.ts,lib-unit,10,admin order CSV export,business-rule,n
+lib/orderFormDashboard.test.ts,lib-unit,14,deadline countdown + labels,business-rule,n
+lib/orderFormDeadline.captainEmail.test.ts,lib-unit,2,closure email wording,ticket-regression,n
+lib/orderFormDeadline.test.ts,lib-unit,13,deadline close + captain email,business-rule,n
+lib/orderForm/lock.l06.test.ts,lib-unit,4,form status after lock removal,ticket-regression,y
+lib/orderFormRename.l07.test.ts,lib-unit,4,jerseyRun rename source scan,ticket-regression,y
+lib/orderFormResponse.test.ts,lib-unit,7,form open/closed + answer cap,business-rule,n
+lib/orderForm.test.ts,lib-unit,27,order form settings validation,business-rule,n
+lib/orderItem/checks.test.ts,lib-unit,2,needs-size check,business-rule,n
+lib/orderItem/label.r304.test.ts,lib-unit,5,item source label,business-rule,y
+lib/orderItem/label.test.ts,lib-unit,10,item labels,business-rule,n
+lib/orderItem/lock.test.ts,lib-unit,3,order-size-confirmed lock,business-rule,n
+lib/orderItem/paste.0004.test.ts,lib-unit,10,roster paste parser (blank cells),business-rule,y
+lib/orderItem/paste.r204.test.ts,lib-unit,21,roster paste parser (grouped rows),business-rule,y
+lib/orderItem/paste.r304.test.ts,lib-unit,9,roster paste parser (ordered-by),business-rule,y
+lib/orderItem/paste.r305.test.ts,lib-unit,7,roster paste not-columns detector,business-rule,y
+lib/orderItem/paste.test.ts,lib-unit,34,roster paste parser,business-rule,n
+lib/orderItem/summarizeRoster.r201.test.ts,lib-unit,7,roster summary counts,business-rule,y
+lib/orderItem.test.ts,lib-unit,8,order item validation,business-rule,n
+lib/orderStages.test.ts,lib-unit,31,order stage derivation,business-rule,n
+lib/order.test.ts,lib-unit,30,order form validation,business-rule,n
+lib/ownedResource.test.ts,lib-unit,8,owned-query auth loading states,auth-ownership,n
+lib/previewOnly.img04.test.ts,lib-unit,8,preview-only display rules,business-rule,y
+lib/pricing.test.ts,lib-unit,18,pricing tiers + spotlight,business-rule,n
+lib/publicImage.0004.test.ts,lib-unit,8,public image size caps,business-rule,y
+lib/registrationNotification.test.ts,lib-unit,15,registration ops email,business-rule,n
+lib/responsesRetired.guard.test.ts,lib-unit,3,retired responses route source scan,ticket-regression,n
+lib/rosterEntry/playerKey.r201.test.ts,lib-unit,5,player identity key,data-invariant,y
+lib/rosterEntry.test.ts,lib-unit,30,roster entry validation,business-rule,n
+lib/rosterExport.test.ts,lib-unit,24,captain roster CSV export,business-rule,n
+lib/theme-transition.test.ts,lib-unit,11,theme view-transition,ui-wiring,n
+lib/transientRetry.test.ts,lib-unit,16,transient Clerk call retry,business-rule,n
+lib/treeHash.test.ts,lib-unit,7,verify tooling: tree hash,business-rule,n
+lib/userMessage.guard.test.ts,lib-unit,5,no raw error text in UI (source scan),business-rule,n
+lib/userMessage.test.ts,lib-unit,6,user-facing error message,business-rule,n
+scripts/check-reduced-motion.mjs,other,4,reduced-motion suppression (Playwright script),ui-wiring,n

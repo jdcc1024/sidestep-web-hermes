@@ -1,6 +1,6 @@
 // @vitest-environment edge-runtime
 /// <reference types="vite/client" />
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { convexTest, type TestConvex } from "convex-test";
 import schema from "./schema";
 import { api } from "./_generated/api";
@@ -8,6 +8,15 @@ import type { Id } from "./_generated/dataModel";
 import { overviewBlocks, overviewOf } from "../lib/designBlock";
 
 const modules = import.meta.glob("./**/*.*s");
+
+// An upload schedules `imagePreviews.generate` with runAfter(0). On a real
+// timer it fires after the test returns, and its console.error (the fake
+// text/plain blob can't be resized) lands while the worker tears down
+// (EnvironmentTeardownError). Fake timers keep it queued: these tests assert
+// what the mutations did, not what the preview job does (imagePreviews.test.ts
+// covers that). Same pattern as there.
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
 
 // Schema-aware handle so the helpers below can query our own indexes — the
 // bare ReturnType<typeof convexTest> widens the data model away.

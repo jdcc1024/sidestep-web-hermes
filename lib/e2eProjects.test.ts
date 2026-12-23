@@ -27,12 +27,16 @@ function list(...args: string[]) {
 const tagged = (xs: ReturnType<typeof list>, tag: string) =>
   xs.filter((x) => (x.spec.tags ?? []).some((t) => t.replace(/^@/, "") === tag.replace(/^@/, "")));
 
+// TS-01: set once, from the final @pinned-375 tag list. Change it only when a
+// test is pinned or unpinned on purpose.
+const PINNED_COUNT = 18;
+
 describe("E2E project scoping (@pinned-375)", () => {
   const mobile = list("--project=mobile");
   const desktop = list("--project=desktop");
 
-  it("should tag exactly 20 tests @pinned-375", () => {
-    expect(tagged(desktop, "@pinned-375")).toHaveLength(20);
+  it("should tag exactly the PINNED_COUNT tests @pinned-375", () => {
+    expect(tagged(desktop, "@pinned-375")).toHaveLength(PINNED_COUNT);
   });
 
   it("should not run any @pinned-375 test in the mobile project", () => {
@@ -40,10 +44,10 @@ describe("E2E project scoping (@pinned-375)", () => {
   });
 
   it("should still run every @pinned-375 test in the desktop project", () => {
-    expect(tagged(desktop, "@pinned-375")).toHaveLength(20);
+    expect(tagged(desktop, "@pinned-375")).toHaveLength(PINNED_COUNT);
   });
 
-  it("should drop only the tagged tests from mobile: mobile = desktop - 20", () => {
-    expect(desktop.length - mobile.length).toBe(20);
+  it("should drop only the tagged tests from mobile: mobile = desktop - PINNED_COUNT", () => {
+    expect(desktop.length - mobile.length).toBe(PINNED_COUNT);
   });
 }, 120_000);
